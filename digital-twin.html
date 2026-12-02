@@ -478,12 +478,27 @@ sbatch --dependency=afterok:$jid2 \
         <table class="t"><thead><tr><th>Decision</th><th>Owner</th><th>By</th></tr></thead>
           <tbody>
             <tr><td>Broker: Slurm federation vs. cloud partition on-prem</td><td>HPC team + Google</td><td>End Phase 1</td></tr>
-            <tr><td>Storage: Managed Lustre vs. cloud deployment of the on-prem PFS</td><td>HPC team</td><td>End Phase 1</td></tr>
+            <tr><td>Cloud WEKA: z4m availability in chosen zone (else z3 fallback) &amp; 133 TB vs 253 TB tier</td><td>HPC team</td><td>End Phase 1</td></tr>
             <tr><td>Burst threshold &amp; department budgets</td><td>Research leadership + finance</td><td>Phase 4</td></tr>
             <tr><td>Data classification owner &amp; rules</td><td>InfoSec / compliance</td><td>Phase 1</td></tr>
             <tr><td>GPU capacity model (DWS / reservations / Spot)</td><td>Google account team</td><td>Phase 1</td></tr>
             <tr><td>Operating model &amp; partner</td><td>Leadership</td><td>Before Phase 2</td></tr>
           </tbody></table>
+      </div>
+    </div>
+    <div class="card p-4">
+      <div class="sec-title mb-2">Data integrity — ALCOA++</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+        <div class="step"><b class="text-sm">Attributable</b><div class="muted mt-1">Every job and data action tied to a directory identity; per-job audit record.</div></div>
+        <div class="step"><b class="text-sm">Legible</b><div class="muted mt-1">Human-readable decision reasons and audit logs in standard formats.</div></div>
+        <div class="step"><b class="text-sm">Contemporaneous</b><div class="muted mt-1">Events logged as they happen with synchronized timestamps (Slurm accounting + Cloud Audit Logs).</div></div>
+        <div class="step"><b class="text-sm">Original</b><div class="muted mt-1">Source of record stays on on-prem WEKA; cloud copies come from pinned WEKA snapshots.</div></div>
+        <div class="step"><b class="text-sm">Accurate</b><div class="muted mt-1">Checksums at every hop; GPU tools adopted only after validated concordance.</div></div>
+        <div class="step"><b class="text-sm">Complete</b><div class="muted mt-1">Full lifecycle recorded incl. retries and failures; nothing deleted until validated.</div></div>
+        <div class="step"><b class="text-sm">Consistent</b><div class="muted mt-1">Pinned container and tool versions from the catalog; same steps on both sites.</div></div>
+        <div class="step"><b class="text-sm">Enduring</b><div class="muted mt-1">Results land on on-prem WEKA; audit logs kept in retention-locked storage.</div></div>
+        <div class="step"><b class="text-sm">Available</b><div class="muted mt-1">Results at the usual paths; audit trail retrievable for reviews and inspections.</div></div>
+        <div class="step"><b class="text-sm">Traceable</b><div class="muted mt-1">Lineage: dataset → snapshot → job → container version → results, via the registry.</div></div>
       </div>
     </div>
   </section>
@@ -660,7 +675,7 @@ function advanceCloud(sim,d){
                 if(st && Math.random()>0.1){ st.last=S.t; j.skipped=true; setStage(j,4,'input already staged & unchanged — transfer skipped'); j.rem=0.5;
                   log('data',`#${j.id} ${j.ds} already staged & unchanged → input transfer skipped`,j.id); }
                 else { j.xfer=st? j.size*0.1 : j.size; j.xferTot=j.xfer; setStage(j,3, st? 'source changed — incremental sync':'full transfer');
-                  log('data',`#${j.id} ${st?'incremental sync of':'staging'} ${j.ds} (${(j.xfer).toFixed(2)} TB) via Storage Transfer Service`,j.id); } } break;
+                  log('data',`#${j.id} ${st?'incremental sync of':'staging'} ${j.ds} (${(j.xfer).toFixed(2)} TB) via WEKA Snap-to-Object`,j.id); } } break;
       case 3: if(!up){ note(j,'xfer-link','warn',`#${j.id} transfer paused — Interconnect down (on-prem unaffected)`); break; }
               j.xfer-=rate*d; if(j.xfer<=0){ S.staged[j.ds]={size:j.size,last:S.t,since:S.t}; setStage(j,4,'checksums vs pinned source'); j.rem=1+j.size*0.15; } break;
       case 4: j.rem-=d; if(j.rem<=0){
@@ -677,7 +692,7 @@ function advanceCloud(sim,d){
           if(P.cap==='spot' && Math.random()<1-Math.exp(-(P.pre/100)*d/60)){ const lost=j.runDone%60; j.runDone-=lost; allocVMs(sim,j,-1); j.sub='wait'; j.preempts++;
             j.tl.push([5,S.t,`Spot preemption — requeued, lost ${fmtH(lost)}`]); log('warn',`#${j.id} ${tp.short} Spot VM preempted → auto-requeue, lost ${fmtH(lost)} since checkpoint; staged input kept`,j.id); break; }
           if(j.runDone>=j.cfg.min){ allocVMs(sim,j,-1);
-            if(tp.out>0){ j.xfer=Math.max(0.001,j.size*tp.out); j.xferTot=j.xfer; setStage(j,6,'returning results to the PFS'); }
+            if(tp.out>0){ j.xfer=Math.max(0.001,j.size*tp.out); j.xferTot=j.xfer; setStage(j,6,'returning results to on-prem WEKA'); }
             else { setStage(j,6,'no results to return (declared)'); setStage(j,7,'skipped'); j.rem=0.2; } } }
         break;
       case 6: if(!up){ note(j,'out-link','warn',`#${j.id} output return paused — Interconnect down; results kept in cloud`); break; }
@@ -762,7 +777,7 @@ function buildTopo(){
       <rect x="22" y="272" width="278" height="14" rx="4" class="cell-free"/><g id="cpuBar"></g>
       <text x="22" y="312">Queue</text><text id="qTxt" x="300" y="312" text-anchor="end" class="m"></text><g id="qSq"></g>
       <rect x="22" y="398" width="278" height="52" rx="9" class="box"/>
-      <text x="34" y="420">Parallel file system · PB-scale</text><text x="34" y="438" class="m">archive stays on-prem</text>`;
+      <text x="34" y="420">WEKA (on-prem) · PB-scale</text><text x="34" y="438" class="m">archive stays on-prem</text>`;
   // GCP node groups
   s+=`<text x="700" y="122">Cluster Toolkit Slurm (scale to zero)</text>`;
   const vk=Object.keys(VM);
@@ -770,14 +785,14 @@ function buildTopo(){
     s+=`<text x="700" y="${y+10}" class="m">${VM[v].name}</text><text id="vmc-${v}" x="978" y="${y+10}" text-anchor="end"></text>`;
     for(let q=0;q<16;q++) s+=`<rect id="vm-${v}-${q}" x="${700+q*17.4}" y="${y+16}" width="14" height="12" rx="2" class="cell-free"/>`;
   });
-  s+=`<rect x="700" y="290" width="134" height="40" rx="8" class="box"/><text x="710" y="307">Managed Lustre</text><text x="710" y="323" class="m">shared scratch</text>
+  s+=`<rect x="700" y="290" width="134" height="40" rx="8" class="box"/><text x="710" y="307">Cloud WEKA</text><text x="710" y="323" class="m">z4m-highmem-16</text>
       <rect x="844" y="290" width="134" height="40" rx="8" class="box"/><text x="854" y="307">Hyperdisk ML</text><text x="854" y="323" class="m">refs · AF3 weights</text>
       <rect x="700" y="340" width="278" height="44" rx="8" class="box" id="batchBox"/><text x="710" y="358">Cloud Batch · Nextflow only</text><text id="batchTxt" x="710" y="375" class="m"></text>
       <rect x="700" y="398" width="278" height="52" rx="9" class="box"/>
       <text x="712" y="420">Cloud Storage landing zone</text><text id="lzTxt" x="712" y="438" class="m"></text>`;
   // Interconnect
   s+=`<line id="icLine" x1="300" y1="424" x2="700" y2="424" stroke="var(--t-primary)" stroke-width="3"/>
-      <text x="500" y="412" text-anchor="middle" class="m">Cloud Interconnect · Storage Transfer Service</text>
+      <text x="500" y="412" text-anchor="middle" class="m">Cloud Interconnect · WEKA Snap-to-Object</text>
       <text id="icTxt" x="500" y="446" text-anchor="middle"></text><g id="parts"></g>`;
   // Observability strip
   s+=`<rect x="8" y="476" width="984" height="62" rx="12" class="frame"/>
@@ -1082,10 +1097,10 @@ const LC=[
   {n:'Eligibility check',d:'May this data leave the site? Checked before anything is provisioned.',f:'Ineligible → job stays on-prem; reason logged.'},
   {n:'Source registration',d:'Pin source with snapshot/checksums; auto-register dataset from job inputs.',f:'Pin fails → reject job, notify researcher.'},
   {n:'Landing zone',d:'Regional bucket + HPC storage with fixed security (CMEK, VPC-SC, audit).',f:'Retry, then fall back to on-prem.'},
-  {n:'Input transfer',d:'Storage Transfer Service over Interconnect; skipped if already staged & unchanged.',f:'Retry with backoff; release compute reservation.'},
+  {n:'Input transfer',d:'WEKA Snap-to-Object over Interconnect, hydrated into cloud WEKA; skipped if already staged & unchanged.',f:'Retry with backoff; release compute reservation.'},
   {n:'Integrity validation',d:'Checksums at landing match pinned source.',f:'Re-transfer failed files; block compute.'},
   {n:'Compute execution',d:'Cluster Toolkit Slurm nodes boot, run unchanged container, scale to zero.',f:'Keep staged input for 72 h retry window; auto-requeue on preemption.'},
-  {n:'Output transfer',d:'Results return to the required destination on the PFS.',f:'Retry; keep outputs in the cloud.'},
+  {n:'Output transfer',d:'Results return to the required destination on on-prem WEKA.',f:'Retry; keep outputs in the cloud.'},
   {n:'Destination validation',d:'Checksums match at destination.',f:'Block cleanup; alert owner.'},
   {n:'Cleanup',d:'Delete scratch; write cost + audit record for the job.',f:'Hard retention limit (30 days), escalate before deletion.'},
 ];
@@ -1113,7 +1128,7 @@ async function runLC(){
   await go(1,'ok',`Registered EXOME-cohort-3 · pinned snapshot snap-7f3a (checksums captured)${o.change?'. Source modified after pin → transfer uses pinned snapshot; change ignored for this run.':''}`);
   await go(2,'ok','Landing zone ready: gs://hpc-portal-cloud-cg (CMEK, VPC-SC, audit on).');
   if(o.staged){ await go(3,'skip','Input transfer skipped — dataset already staged & checksums unchanged.'); }
-  else await go(3,'ok','Transferred 11.6 TB over 100G Interconnect in ~24 min (Storage Transfer Service, 4 agents).');
+  else await go(3,'ok','Transferred 11.6 TB over 100G Interconnect in ~24 min (WEKA Snap-to-Object → GCS → cloud WEKA).');
   if(o.mismatch && !o.staged){ await go(4,'fail','Integrity: 3 files mismatched — compute BLOCKED.','c-e'); st[3]='retry'; renderLC(st); L('c-w','Re-transferring 3 failed files…'); await wait(700); st[3]='ok'; renderLC(st); await go(4,'ok','Integrity: all checksums match pinned source.','c-s'); }
   else await go(4,'ok','Integrity: all checksums match pinned source.','c-s');
   if(o.jobfail){ await go(5,'fail','Compute: job exited with error (bad sample sheet). Staged input kept for 72 h retry window.','c-e');
@@ -1175,12 +1190,12 @@ const ARCH={
   data:{g:'cp',n:'Data orchestration',s:'Registry · locality · lifecycle',d:'Dataset registry filled automatically from job inputs (a hand-kept PB-scale registry would go stale). Knows what is staged, what may leave the site, and what it costs. Runs the 9-step lifecycle as chained Slurm jobs.'},
   finops:{g:'cp',n:'Governance & FinOps',s:'Identity · quotas · cost · audit',d:'Department QOS burst quotas, hard MaxNodes ceilings, Cloud Billing budgets with automatic shutoff, labels per job, cost mapped to research grants, Cloud Audit Logs and a per-job audit record at cleanup.'},
   onprem:{g:'onp',n:'On-prem Slurm cluster',s:'708 GPUs · 15,750 cores',d:'Stays authoritative and autonomous. Keeps running if the cloud or the link is down. Clinically reported assays and interactive sessions stay here.'},
-  weka:{g:'onp',n:'Parallel file system',s:'PB-scale archive',d:'The archive never moves. Only active 10–12 TB working sets are staged out; results return to a required destination on the PFS.'},
+  weka:{g:'onp',n:'WEKA (on-prem)',s:'PB-scale archive',d:'The archive never moves. Only active 10–12 TB working sets are staged out; results return to a required destination on on-prem WEKA.'},
   ct:{g:'gcp',n:'Cluster Toolkit Slurm',s:'Default cloud compute',d:'CPU (C4D) and GPU (G2 L4, G4 RTX PRO 6000, A3 Ultra H200) node groups that scale to zero. Runs existing Apptainer containers unchanged on Rocky Linux 8.10.'},
   batch:{g:'gcp',n:'Cloud Batch',s:'Nextflow only',d:'Exception path for pipelines that submit to Batch natively (e.g., an exome cohort via Seqera). GKE is not used — it would mean repackaging containers that already run on Slurm VMs.'},
-  lustre:{g:'gcp',n:'Managed Lustre / cloud PFS',s:'HPC storage — decision',d:'Managed Lustre (available in the chosen region): Google-managed, no PFS cloud licence, two copy hops each way; mount at the same path as on-prem. cloud deployment of the on-prem PFS: native snapshot-to-object path, same namespace, in-house or partner operated. Decide in Phase 1.'},
+  lustre:{g:'gcp',n:'Cloud WEKA',s:'Z4M storage-optimized (Z3 fallback)',d:'High-throughput WEKA cluster in the cloud, same namespace and tooling as on-prem WEKA, hydrated from Cloud Storage via WEKA Snap-to-Object. Sizing: <b>12× z4m-highmem-16</b> = 133 TB / 44 GB/s read, or <b>22× z4m-highmem-16</b> = 253 TB / 82 GB/s read. If the zone has no Z4M: <b>18× z3-highmem-22-highlssd</b> = 132 TB / 47 GB/s, or <b>34×</b> = 256 TB / 89 GB/s.'},
   gcs:{g:'gcp',n:'Cloud Storage landing zone',s:'Regional · CMEK · VPC-SC',d:'Regional buckets in the cloud region with strict IAM, customer-managed keys and audit. Region and security fixed; size and retention configurable. Staged inputs auto-purge after 7 days unused.'},
-  ic:{g:'x',n:'Cloud Interconnect + Storage Transfer Service',s:'Network + transfer tool',d:'Not alternatives: Interconnect is the network (redundant links, controlled bandwidth); Storage Transfer Service is the tool that runs over it (multiple agents, throttling, incremental sync). 12 TB crosses 100G in ~16 min at line rate (~25 min realistic) — small next to multi-day queue waits.'},
+  ic:{g:'x',n:'Cloud Interconnect + WEKA Snap-to-Object',s:'Network + data movement',d:'Interconnect is the network (redundant links, controlled bandwidth). WEKA Snap-to-Object is the data movement: point-in-time snapshots of on-prem WEKA are uploaded to Cloud Storage over the private link and hydrated into cloud WEKA; results return the same way. 12 TB crosses 100G in ~16 min at line rate (~25 min realistic) — small next to multi-day queue waits.'},
   obs:{g:'x',n:'Shared observability & identity',s:'Metrics · logs · cost · IDs',d:'One view of Slurm, GPU telemetry, transfers and cost across both sites. On-prem user and group IDs match in the cloud (OS Login / directory sync) so shared-storage permissions keep working.'},
 };
 let archSel='broker';
@@ -1210,20 +1225,20 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const JN={
   ood:{l:'Open OnDemand',s:'web portal',x:200,y:34},
   cli:{l:'Terminal · sbatch',s:'login node',x:420,y:34},
-  notify:{l:'Notifications',s:'email · Slack',x:640,y:34},
+  notify:{l:'Notifications',s:'email · Teams',x:640,y:34},
   filter:{l:'Submit filter',s:'policy · job_submit.lua',x:20,y:128},
   registry:{l:'Dataset registry',s:'auto from job inputs',x:196,y:128},
   fed:{l:'Slurm federation',s:'shared slurmdbd',x:372,y:128},
   finops:{l:'Quotas & budgets',s:'FinOps',x:548,y:128},
   audit:{l:'Audit & cost log',s:'per-job record',x:724,y:128},
   onprem:{l:'On-prem Slurm',s:'708 GPUs · 15,750 cores',x:20,y:250},
-  weka:{l:'Parallel file system',s:'PB-scale · /data paths',x:196,y:250},
+  weka:{l:'WEKA (on-prem)',s:'PB-scale · /data paths',x:196,y:250},
   obs:{l:'Observability',s:'metrics · logs · cost',x:108,y:350},
-  ic:{l:'Interconnect + STS',s:'100G · transfer agents',x:372,y:300},
+  ic:{l:'Interconnect',s:'100G · Snap-to-Object',x:372,y:300},
   ct:{l:'Cluster Toolkit Slurm',s:'scale-to-zero nodes',x:548,y:250},
   hdml:{l:'Hyperdisk ML',s:'refs · model weights',x:724,y:250},
   gcs:{l:'Landing zone',s:'Cloud Storage · CMEK',x:548,y:350},
-  lustre:{l:'Managed Lustre',s:'shared scratch',x:724,y:350},
+  lustre:{l:'Cloud WEKA',s:'z4m-highmem-16 · NVMe',x:724,y:350},
 };
 const JW=156, JH=50;
 const JE=[['cli','filter'],['ood','filter'],['filter','registry'],['filter','finops'],['filter','fed'],['finops','audit'],['fed','onprem'],['fed','ct'],['registry','weka'],['weka','ic'],['ic','gcs'],['gcs','lustre'],['lustre','ct'],['hdml','ct'],['fed','notify'],['audit','notify'],['onprem','obs'],['onprem','weka']];
@@ -1283,8 +1298,8 @@ const JOURNEYS=[
      ui:[{type:'status',rows:[{name:'tumor_wgs',id:'4821307',status:'Preparing data',pct:45,detail:'Step 4 of 9 · copying 0.21 TB input · checksums next',where:'Google Cloud'}]}],
      cap:'If she opens Open OnDemand she sees progress in plain words. She never copies data or manages storage.',
      on:['registry','weka','ic','gcs','lustre','hdml'], edges:[['registry','weka'],['weka','ic'],['ic','gcs'],['gcs','lustre']], ops:5,
-     tech:['Source pinned with a storage snapshot and checksums, so files cannot change mid-transfer.','Storage Transfer Service moves 0.21 TB over the 100G Interconnect (about a minute) into the regional landing zone (CMEK, VPC-SC).','Checksums are validated before compute is released — chained Slurm jobs with afterok dependencies.','The reference genome already sits on Hyperdisk ML; it is never re-copied.'],
-     code:'jid1=$(sbatch --parsable stage_in.sh CASE-0142@snap-7f3a)\njid2=$(sbatch --parsable --dependency=afterok:$jid1 tumor_wgs.sh)\nsbatch --dependency=afterok:$jid2 stage_out.sh\nsts: 0.21TB transferred · sha256 OK (412/412 files)'},
+     tech:['Source pinned with a storage snapshot and checksums, so files cannot change mid-transfer.','WEKA Snap-to-Object moves 0.21 TB over the 100G Interconnect (about a minute) into the regional landing zone (CMEK, VPC-SC).','Checksums are validated before compute is released — chained Slurm jobs with afterok dependencies.','The reference genome already sits on Hyperdisk ML; it is never re-copied.'],
+     code:'jid1=$(sbatch --parsable stage_in.sh CASE-0142@snap-7f3a)\njid2=$(sbatch --parsable --dependency=afterok:$jid1 tumor_wgs.sh)\nsbatch --dependency=afterok:$jid2 stage_out.sh\nweka-s2o: 0.21TB transferred · sha256 OK (412/412 files)'},
     {t:'09:07 – 09:57', title:'Compute runs on cloud GPUs', actor:'platform',
      ui:[{type:'status',rows:[{name:'tumor_wgs',id:'4821307',status:'Running',pct:52,col:'--t-success',cls:'tint-s c-s',detail:'Step 6 of 9 · est. finish 09:57',where:'Google Cloud'}]},
          {type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ tail -2 logs/tumor_wgs.4821307.out','[fq2bam] 100% aligned · duplicates marked · BQSR done','[mutectcaller] calling chr7 …']}],
@@ -1296,16 +1311,16 @@ const JOURNEYS=[
      ui:[{type:'notify',channel:'Email',from:'hpc-portal@example.edu → genomics_user',subject:'✅ tumor_wgs (4821307) completed in 56 min',
           body:['Results: <span class="mono">/data/genomics/cases/CASE-0142/results/</span>','Ran on: Google Cloud (chosen automatically — on-prem wait was ~14 h)','Cost: $1.90 → lab grant']},
          {type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ ls results/','CASE-0142.somatic.vcf.gz  CASE-0142.tumor.bam  qc_report.html']}],
-     cap:'Results are on the PFS in the same folder — ready for the case review this morning instead of in two days.',
+     cap:'Results are on on-prem WEKA in the same folder — ready for the case review this morning instead of in two days.',
      on:['ct','lustre','gcs','ic','weka','fed','notify'], edges:[['lustre','gcs'],['gcs','ic'],['ic','weka'],['fed','notify']], ops:4,
-     tech:['Stage-out job returns 11 GB of results to the required destination on the PFS.','Destination checksums are validated — cleanup is blocked until they match.','Slurm marks the job COMPLETED and the notification includes where it ran and what it cost.'],
-     code:'sts: 11GB → /data/genomics/cases/CASE-0142/results · sha256 OK\nslurm: 4821307 COMPLETED exit=0 elapsed=00:56:12\nnotify: email genomics_user@example.edu'},
+     tech:['Stage-out job returns 11 GB of results to the required destination on on-prem WEKA.','Destination checksums are validated — cleanup is blocked until they match.','Slurm marks the job COMPLETED and the notification includes where it ran and what it cost.'],
+     code:'weka-s2o: 11GB → /data/genomics/cases/CASE-0142/results · sha256 OK\nslurm: 4821307 COMPLETED exit=0 elapsed=00:56:12\nnotify: email genomics_user@example.edu'},
     {t:'10:00', title:'Clean-up and charge-back happen on their own', actor:'platform',
      ui:[{type:'usage',title:'Genomics lab — December',rows:[['On-prem usage','1,240 core-hours'],['Cloud burst','$41.80 · 22 jobs'],['Avg time to results','1.3 h (was 31 h)']],barLabel:'Clinical Genomics weekly burst budget — $1,162 of $5,000 used',pct:23}],
      cap:'Nothing for her to do. Her PI sees cloud spend on the monthly statement, mapped to the grant.',
      on:['finops','audit','gcs','lustre','obs'], edges:[['finops','audit']], ops:4,
      tech:['Cloud scratch is purged; the input stays cached for 7 days in case of a re-run, then auto-deletes.','Actual cost ($1.90) replaces the reservation; labelled with the grant for chargeback.','Audit record: who, which data, where it ran, checksums and cost.'],
-     code:'cleanup: lustre scratch purged · gcs input ttl=7d\nfinops: 4821307 actual=$1.90 label grant=GRANT-0042\naudit:  A-2290 user=genomics_user data=CASE-0142 placement=gcp-cloud'},
+     code:'cleanup: cloud WEKA scratch purged · gcs input ttl=7d\nfinops: 4821307 actual=$1.90 label grant=GRANT-0042\naudit:  A-2290 user=genomics_user data=CASE-0142 placement=gcp-cloud'},
    ]},
  { key:'bind', name:'Computational Chemist', role:'Chemical Biology', av:'CC', col:'--t-c4',
    goal:'Design protein binders that sequester a chemotherapy agent — 10,000 candidate designs.',
@@ -1334,7 +1349,7 @@ const JOURNEYS=[
      cap:'Seconds, not hours — nothing for her to manage.',
      on:['registry','weka','ic','gcs','hdml'], edges:[['registry','weka'],['weka','ic'],['ic','gcs']], ops:4,
      tech:['50 GB of target and ligand files transfer in seconds.','AlphaFold 3 and Boltz-2 weights are pre-staged on Hyperdisk ML inside the perimeter — no internet calls.','AF3 is used for academic research; MIT-licensed Boltz-2 for commercial co-development.'],
-     code:'sts: 0.05TB → gs://hpc-portal-cloud-chem · sha256 OK\nhdml: mount af3-weights, boltz2-weights (read-only)'},
+     code:'weka-s2o: 0.05TB → gs://hpc-portal-cloud-chem · sha256 OK\nhdml: mount af3-weights, boltz2-weights (read-only)'},
     {t:'10:45 – 15:15', title:'Three-stage design funnel runs in parallel', actor:'platform',
      ui:[{type:'status',rows:[{name:'binder_design',id:'4822911',status:'Running',pct:68,col:'--t-success',cls:'tint-s c-s',detail:'Step 6 of 9 · est. finish 15:15',where:'Google Cloud',
           sub:['✓ RFdiffusionAA — 10,000 backbones','✓ LigandMPNN — sequences designed','● AlphaFold 3 triage — 62%','○ Full multi-seed validation (top 10–15%)']}]}],
@@ -1342,13 +1357,13 @@ const JOURNEYS=[
      on:['ct','lustre','hdml','obs'], edges:[['lustre','ct'],['hdml','ct']], ops:5,
      tech:['One 100-hour gang job becomes array jobs per stage, matched to candidate quality.','Fast single-seed AF3 triage on all designs; full multi-seed validation only for the top 10–15%.','4.2 days → 4.5 hours (22×), cost down 75–80% (Spot).'],
      code:'slurm: array 4822911_[0-999] rfdiffusionAA  DONE\nslurm: array 4822912_[0-999] ligandmpnn     DONE\nslurm: array 4822913_[0-999] af3-triage     RUNNING 62%'},
-    {t:'15:16', title:'Ranked designs are back on the PFS', actor:'user',
-     ui:[{type:'notify',channel:'Slack · #chem-bio-compute',from:'Research Compute bot',subject:'binder_design (4822911) finished in 5 h 11 m',
+    {t:'15:16', title:'Ranked designs are back on on-prem WEKA', actor:'user',
+     ui:[{type:'notify',channel:'Microsoft Teams · Chem-Bio Compute',from:'Research Compute bot',subject:'binder_design (4822911) finished in 5 h 11 m',
           body:['Top 150 designs → <span class="mono">/data/chem/tox/runs/2026-12-02/ranked/</span>','Ran on: Google Cloud · 64× H200 (DWS)','Cost: $2,410 → Chemical Biology']}],
      cap:'Same afternoon instead of next week.',
      on:['ct','gcs','ic','weka','notify','fed'], edges:[['lustre','gcs'],['gcs','ic'],['ic','weka'],['fed','notify']], ops:4,
      tech:['Stage-out returns ranked structures and scores to the required destination.','Destination validated, then the notification is sent.'],
-     code:'sts: 38GB → /data/chem/tox/runs/2026-12-02 · sha256 OK\nnotify: slack #chem-bio-compute'},
+     code:'weka-s2o: 38GB → /data/chem/tox/runs/2026-12-02 · sha256 OK\nnotify: teams "Chem-Bio Compute"'},
     {t:'15:20', title:'Clean-up and charge-back', actor:'platform',
      ui:[{type:'usage',title:'Chemical Biology — this week',rows:[['Cloud burst','$2,410 · 1 job'],['Reserved in flight','$0']],barLabel:'Weekly burst budget — $2,410 of $5,000 used',pct:48}],
      cap:'Spend is visible to the lab and to finance, with no surprises.',
@@ -1410,14 +1425,14 @@ const JOURNEYS=[
      ui:[{type:'status',rows:[{name:'ont_methylation',id:'4823120',status:'Returning results · paused',pct:85,col:'--t-warning',cls:'tint-w c-w',detail:'Network interruption — resumes automatically',where:'Google Cloud'}]}],
      cap:'A clear status message; no lost work, no action required.',
      on:['ic','gcs','onprem','obs'], edges:[['gcs','ic']], ops:3,
-     tech:['One Interconnect link drops; traffic fails over to the redundant link.','Storage Transfer Service resumes incrementally; results stay safe in the cloud meanwhile.','The on-prem cluster keeps running on its own (on-prem autonomy).'],
-     code:'interconnect: link-a DOWN → failover link-b\nsts: resume incremental 62%→100%\ncleanup: BLOCKED until destination validated'},
+     tech:['One Interconnect link drops; traffic fails over to the redundant link.','WEKA Snap-to-Object resumes incrementally; results stay safe in the cloud meanwhile.','The on-prem cluster keeps running on its own (on-prem autonomy).'],
+     code:'interconnect: link-a DOWN → failover link-b\nweka-s2o: resume incremental 62%→100%\ncleanup: BLOCKED until destination validated'},
     {t:'15:03', title:'Results open in her usual tools', actor:'user',
      ui:[{type:'term',title:'epi_user@onprem-login01: /data/epi/ont/run-3/v2',lines:['$ ls','run-3.modbam  run-3.cpg.bedmethyl.gz  summary.html','!Open in IGV → Color by Modifications']}],
      cap:'Same IGV, NanoMethViz and R workflows — under an hour from relaunch.',
      on:['ic','weka','notify','finops','audit'], edges:[['ic','weka'],['fed','notify'],['finops','audit']], ops:4,
-     tech:['Compact modBAM and bedMethyl outputs returned to the PFS; destination validated.','Cost recorded ($34.30 Spot), scratch purged, audit entry written.'],
-     code:'sts: 140GB → /data/epi/ont/run-3/v2 · sha256 OK\nfinops: 4823120 actual=$34.30\naudit: A-2294 placement=gcp-cloud transfer=skipped'},
+     tech:['Compact modBAM and bedMethyl outputs returned to on-prem WEKA; destination validated.','Cost recorded ($34.30 Spot), scratch purged, audit entry written.'],
+     code:'weka-s2o: 140GB → /data/epi/ont/run-3/v2 · sha256 OK\nfinops: 4823120 actual=$34.30\naudit: A-2294 placement=gcp-cloud transfer=skipped'},
    ]},
 ];
 let jSel=0, jStep=0, jTimer=null;
@@ -1455,7 +1470,7 @@ function renderJourney(){
   $('#jr-summary').innerHTML=
     kpiW('What the researcher did',`${actions} action${actions===1?'':'s'}`,`${ua} touchpoints incl. notification`,'c-s')+
     kpiW('What the platform did',`${ops} operations`,'policy · data · compute · FinOps','c-p')+
-    kpiW('Time to results — with platform',J.withP,'submit → results on the PFS','c-s')+
+    kpiW('Time to results — with platform',J.withP,'submit → results on on-prem WEKA','c-s')+
     kpiW('Without the platform',J.without,J.withoutD,'c-e')+
     kpiW('Where it ran',J.where.split(' (')[0],J.where.includes('(')?'('+J.where.split(' (')[1]:'');
 }

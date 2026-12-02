@@ -51,7 +51,7 @@
   <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
     <div class="font-semibold text-sm whitespace-nowrap">HPC Research Hybrid Portal</div>
     <nav class="nav flex gap-1 overflow-x-auto">
-      <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#policy">Policy check</a><a href="#data">Data strategy</a><a href="#journey">Researcher view</a><a href="#outcomes">Outcomes</a><a href="#roadmap">Roadmap</a><a href="#ask">Decisions</a>
+      <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#policy">Policy check</a><a href="#data">Data strategy</a><a href="#integrity">ALCOA++</a><a href="#journey">Researcher view</a><a href="#outcomes">Outcomes</a><a href="#roadmap">Roadmap</a><a href="#ask">Decisions</a>
     </nav>
   </div>
 </div>
@@ -118,7 +118,7 @@
         <div class="arrow hidden md:flex items-center justify-center">→</div>
         <div class="card p-4"><div class="text-xl">📁</div><div class="font-semibold text-sm mt-1">Results come home</div><div class="mu text-xs mt-1">Same folder, cost recorded</div></div>
       </div>
-      <div class="mu text-sm mt-4">Under the hood it's built from standard parts: the existing Slurm scheduler with a policy filter, Google Cloud HPC clusters that scale to zero, secure automated data transfer, and per-department budgets with a full audit trail.</div>
+      <div class="mu text-sm mt-4">Under the hood it's built from standard parts: the existing Slurm scheduler with a policy filter, Google Cloud HPC clusters that scale to zero, WEKA on both sides with snapshot-based data movement, and per-department budgets with a full audit trail.</div>
     </div>
   </section>
 
@@ -182,7 +182,7 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card p-5"><div class="text-2xl">🏛️</div><div class="font-semibold mt-2">The archive never moves</div><div class="mu text-sm mt-1">Petabytes stay on-prem. Only a job's active working set (typically 0.1–12 TB) travels.</div></div>
+      <div class="card p-5"><div class="text-2xl">🏛️</div><div class="font-semibold mt-2">The archive never moves</div><div class="mu text-sm mt-1">Petabytes stay on on-prem WEKA. Only a job's active working set (typically 0.1–12 TB) travels.</div></div>
       <div class="card p-5"><div class="text-2xl">🔐</div><div class="font-semibold mt-2">Eligibility before movement</div><div class="mu text-sm mt-1">Data is checked against its classification before anything is copied or provisioned.</div></div>
       <div class="card p-5"><div class="text-2xl">♻️</div><div class="font-semibold mt-2">Move once, reuse</div><div class="mu text-sm mt-1">Staged data is cached for 7 days. If it hasn't changed, the next job skips the transfer.</div></div>
       <div class="card p-5"><div class="text-2xl">✅</div><div class="font-semibold mt-2">Verify, then clean up</div><div class="mu text-sm mt-1">Every copy is checksummed. Nothing is deleted until results are verified at home.</div></div>
@@ -200,9 +200,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div><b>Dataset registry</b><div class="mu text-xs">Built automatically from job inputs. Knows each dataset's classification, location and whether it's already staged.</div></div>
           <div><b>Private network link</b><div class="mu text-xs">Cloud Interconnect with redundant links: predictable, high-bandwidth and off the public internet.</div></div>
-          <div><b>Managed transfer</b><div class="mu text-xs">Storage Transfer Service with throttling, incremental sync and checksums.</div></div>
+          <div><b>WEKA Snap-to-Object</b><div class="mu text-xs">Point-in-time snapshots of on-prem WEKA, copied to Cloud Storage over the private link. Incremental and checksummed.</div></div>
           <div><b>Secure landing zone</b><div class="mu text-xs">Regional Cloud Storage with customer-managed encryption, a security perimeter and audit logging.</div></div>
-          <div><b>High-speed scratch</b><div class="mu text-xs">Managed Lustre shared file system for jobs that need high throughput.</div></div>
+          <div><b>Cloud WEKA</b><div class="mu text-xs">High-throughput WEKA cluster on storage-optimized VMs, with the same namespace and tools as on-prem WEKA.</div></div>
           <div><b>Reference cache</b><div class="mu text-xs">Reference genomes and AI model weights pre-staged once and shared by every job.</div></div>
         </div>
       </div>
@@ -213,6 +213,26 @@
         <div class="mu text-xs mt-3">The real value of the data layer is knowing what may leave the site, what is already staged, and what it costs.</div>
       </div>
     </div>
+
+    <div class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="eyebrow">Cloud WEKA sizing</div>
+        <div class="seg" id="wekaZone"><button data-z="z4" class="on">Zone has Z4M (preferred)</button><button data-z="z3">Fallback: Z3</button></div>
+      </div>
+      <div class="mu text-sm mt-2" id="wekaNote"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4" id="wekaTiers"></div>
+    </div>
+  </section>
+
+  <!-- ALCOA++ -->
+  <section id="integrity" class="space-y-5">
+    <div>
+      <div class="eyebrow">2c · Data integrity</div>
+      <div class="h2 mt-1">Built on ALCOA++ principles</div>
+      <div class="mu mt-1">Each principle is handled by the platform automatically, not by researchers. Click a principle to see how.</div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="alcoa"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 fade" id="alcoaBody"></div>
   </section>
 
   <!-- JOURNEY -->
@@ -305,7 +325,7 @@ const $=s=>document.querySelector(s);
 const LENS={
   lead:{intent:'Approve a phased, low-risk programme.',msg:'Results days sooner, with no new data-centre build and no disruption to researchers.',care:['Time to discovery','Capital avoided','Risk kept low'],rows:[0,1,2],line:'Faster science now, without a multi-year build, by adding cloud capacity only when researchers are waiting.'},
   res:{intent:'Build confidence that nothing changes in how they work.',msg:'Submit the way you do today. Results arrive faster, in the same folder.',care:['Shorter waits','No new tools','Same results'],rows:[0,1,3],line:'Keep working exactly as you do. Your jobs just start sooner.'},
-  it:{intent:'Show the platform is controlled, secure and auditable.',msg:'Two independent pools and one policy layer. Security settings are fixed and every job is audited.',care:['On-prem stays autonomous','Data stays governed','Standard, supportable parts'],rows:[3,4,5],line:'A controlled extension of the cluster we already run, with no exceptions to security policy.'},
+  it:{intent:'Show the platform is controlled, secure and auditable.',msg:'Two independent pools and one policy layer. Security settings are fixed and every job is audited.',care:['On-prem stays autonomous','ALCOA++ data integrity','Same WEKA &amp; Slurm tooling'],rows:[3,4,5],line:'A controlled extension of the cluster we already run, with no exceptions to security policy.'},
   fin:{intent:'Show cloud spend is predictable and attributable.',msg:'Pay only while bursting, capped by department budgets and charged back to grants.',care:['No idle hardware','Budget caps','Chargeback to grants'],rows:[2,5],line:'Spend tracks demand, stays within budget caps and is attributed to the department or grant that used it.'},
 };
 let lens='lead';
@@ -329,7 +349,7 @@ const MAP=[
   ['Slow single-threaded CPU and data steps','Swap in proven GPU-accelerated tools that give equivalent results','More research per week from the same team','18–68× faster per pipeline, with validated concordance'],
   ['On-prem expansion is slow and capital-heavy','Pay-per-use cloud capacity that scales to zero','Avoided capital spend; cost follows demand','~78% lower compute cost per batch (Spot estimate)'],
   ['Fear of disrupting researchers','Same scheduler, containers, scripts and file paths','Adoption with no retraining','Zero code rewrites; user satisfaction'],
-  ['Data and compliance risk','Fixed security settings, data eligibility checks, clinical work stays on-prem','Compliance maintained while scaling','100% of jobs audited; zero patient data outside approved controls'],
+  ['Data and compliance risk','Fixed security settings, data eligibility checks, clinical work stays on-prem, ALCOA++ audit trail','Compliance maintained while scaling','100% of jobs audited; zero patient data outside approved controls'],
   ['Unpredictable cloud bills','Department budgets, hard caps, chargeback to grants','Predictable, attributable spend','100% of cloud cost attributed to a department or grant'],
 ];
 function renderMap(){
@@ -355,9 +375,9 @@ const CASES=[
    steps:[
     ['Submit','⌨️ Types the same command as always: <code>sbatch tumor_wgs.sh</code>','The policy filter reads the job: what data it uses, how big it is, which department.'],
     ['Policy check','⏳ Sees a normal "pending" job.','Data is de-identified research, so it may leave the site. Budget is available. The cluster wait is ~14 h, over the 4 h threshold, so a cloud copy is allowed.'],
-    ['Data moves','📊 Portal shows "Preparing data, step 4 of 9".','Input is locked with a snapshot, sent over a private network link, and checked against checksums before compute starts.'],
+    ['Data moves','📊 Portal shows "Preparing data, step 4 of 9".','Input is locked with a WEKA snapshot, copied over the private link into cloud WEKA, and checked against checksums before compute starts.'],
     ['Runs','▶️ Sees "Running" and can read the log at the usual path.','Cloud nodes start in about 5 minutes, run the same container, then shut down. If a node is reclaimed, the job restarts automatically.'],
-    ['Results','✅ Gets an email: "Completed in 56 min. Results are in your folder."','Results return to the usual folder and are verified. Cloud scratch is deleted, the $1.90 cost is charged to the grant, and an audit record is written.'],
+    ['Results','✅ Gets a Microsoft Teams message and an email: "Completed in 56 min. Results are in your folder."','Results return to the usual folder and are verified. Cloud scratch is deleted, the $1.90 cost is charged to the grant, and an audit record is written.'],
    ]},
   {sum:['Placement','Stays on-prem','by policy, and its queue moves faster because research jobs burst out'],
    steps:[
@@ -426,8 +446,8 @@ $('#presets').addEventListener('click',e=>{const b=e.target.closest('button'); i
 const DL=[
   ['🔐','Check eligibility','Before anything is provisioned, the dataset\'s classification confirms it may leave the site.','If not allowed, the job stays on-prem. Nothing is copied.'],
   ['📌','Register &amp; lock','The dataset is recorded in the registry and locked with a snapshot and checksums, so files can\'t change mid-copy.','If the lock fails, the job is rejected and the researcher is told why.'],
-  ['🏗️','Prepare landing zone','A regional bucket and fast scratch space are ready, with encryption, a security perimeter and audit logging always on.','Retry; if it still fails, run on-prem.'],
-  ['🚚','Transfer input','Data travels over the private link, or the copy is skipped if it\'s already staged and unchanged.','Automatic retry. Pauses safely if the link drops.'],
+  ['🏗️','Prepare landing zone','A regional bucket and the cloud WEKA cluster are ready, with encryption, a security perimeter and audit logging always on.','Retry; if it still fails, run on-prem.'],
+  ['🚚','Transfer input','A WEKA snapshot is copied over the private link (Snap-to-Object) and loaded into cloud WEKA, or the copy is skipped if it\'s already staged and unchanged.','Automatic retry. Pauses safely if the link drops.'],
   ['🧮','Verify','Checksums in the cloud must match the locked source before compute is allowed to start.','Re-send only the mismatched files. Compute stays blocked.'],
   ['⚡','Compute','Cloud nodes run the same container, then scale to zero.','If a node is reclaimed, the job restarts automatically. Input is kept for a retry window.'],
   ['📁','Return results','Results go to the destination the researcher chose, which is required for every job.','Results stay in the cloud until the return succeeds.'],
@@ -443,6 +463,41 @@ function renderDL(){
 }
 $('#dsteps').addEventListener('click',e=>{const b=e.target.closest('[data-d]'); if(b){ ds=+b.dataset.d; renderDL(); }});
 
+/* ---------- Cloud WEKA sizing ---------- */
+const WEKA={
+  z4:{note:'Uses the new Z4M storage-optimized instances designed for WEKA, if they are available in the chosen zone.',tiers:[['Standard','12× z4m-highmem-16','133 TB','44 GB/s'],['Large','22× z4m-highmem-16','253 TB','82 GB/s']]},
+  z3:{note:'If the chosen zone has no Z4M, these Z3 configurations give the same capacity and throughput.',tiers:[['Standard','18× z3-highmem-22-highlssd','132 TB','47 GB/s'],['Large','34× z3-highmem-22-highlssd','256 TB','89 GB/s']]},
+};
+let wz='z4';
+function renderWeka(){ const W=WEKA[wz]; $('#wekaNote').textContent=W.note;
+  $('#wekaTiers').innerHTML=W.tiers.map(([n,cfg,cap,thr])=>`<div class="card p-4 fade" style="background:var(--bg)"><div class="tag">${n}</div><div class="font-semibold mt-2" style="font-family:ui-monospace,monospace;font-size:14px">${cfg}</div>
+    <div class="grid grid-cols-2 gap-3 mt-3"><div><div class="num pr" style="font-size:24px">${cap}</div><div class="mu text-xs">usable capacity</div></div><div><div class="num ok" style="font-size:24px">${thr}</div><div class="mu text-xs">read throughput</div></div></div></div>`).join(''); }
+$('#wekaZone').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; wz=b.dataset.z; [...$('#wekaZone').children].forEach(x=>x.classList.toggle('on',x===b)); renderWeka();});
+
+/* ---------- ALCOA++ ---------- */
+const AL=[
+  ['A','Attributable','Who did it?','Every job, data move and decision is tied to the researcher\'s directory identity, the same IDs on-prem and in the cloud.','Per-job audit record: user, account, dataset, where it ran.'],
+  ['L','Legible','Can it be read?','Decisions and logs are written in plain language and standard formats, readable years later.','Logged reason for every placement, e.g. "on-prem only: clinical".'],
+  ['C','Contemporaneous','Recorded when it happened?','Events are logged at the moment they occur, with synchronized timestamps across both sites.','Slurm accounting plus Cloud Audit Logs, timestamped on the same clock.'],
+  ['O','Original','Is this the source of record?','The original data stays on on-prem WEKA. Cloud copies come from pinned WEKA snapshots, never edited copies.','Snapshot ID recorded with every job.'],
+  ['A','Accurate','Is it correct?','Checksums are verified at every hop. GPU-accelerated tools are adopted only after validated concordance.','Checksum match before compute and before cleanup.'],
+  ['C','Complete','Is anything missing?','The full lifecycle is recorded, including retries, failures and preemptions. Nothing is deleted until results are verified.','Cleanup is blocked until destination validation passes.'],
+  ['C','Consistent','Same process every time?','Container and tool versions are pinned in catalog templates, and the same steps run on both sites.','Template version recorded per job.'],
+  ['E','Enduring','Will it last?','Results land on on-prem WEKA, the long-term record. Audit logs are kept in retention-locked storage.','Retention lock on the audit log bucket.'],
+  ['A','Available','Can we get it when needed?','Results appear at the usual paths, and the audit trail can be retrieved for reviews and inspections.','Searchable audit history per dataset and job.'],
+  ['+','Traceable','Can we follow the lineage?','The dataset registry links dataset → snapshot → job → container version → results.','End-to-end lineage for any result file.'],
+];
+let al=0;
+function renderAlcoa(){
+  $('#alcoa').innerHTML=AL.map((a,i)=>`<button class="step ${i===al?'on':''}" data-al="${i}"><div class="num pr" style="font-size:22px">${a[0]}</div><div class="font-semibold text-sm">${a[1]}</div><div class="mu text-xs">${a[2]}</div></button>`).join('');
+  const a=AL[al];
+  $('#alcoaBody').innerHTML=`<div class="card p-4 tp"><div class="eyebrow pr">How the platform ensures it</div><div class="mt-1">${a[3]}</div></div>
+    <div class="card p-4 to"><div class="eyebrow ok">Evidence produced</div><div class="mt-1">${a[4]}</div></div>`;
+  $('#alcoaBody').classList.remove('fade'); void $('#alcoaBody').offsetWidth; $('#alcoaBody').classList.add('fade');
+}
+$('#alcoa').addEventListener('click',e=>{const b=e.target.closest('[data-al]'); if(b){ al=+b.dataset.al; renderAlcoa(); }});
+
+renderWeka(); renderAlcoa();
 renderGates(); renderDL();
 renderLens(); renderTiles(); renderJourney();
 </script>
