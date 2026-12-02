@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HPC Research Hybrid Portal</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  .s{
+    --bg: var(--background, #0d1117); --card: var(--card, #161b22); --bd: var(--border, #30363d);
+    --fg: var(--foreground, #e6edf3); --mu: var(--muted-foreground, #8b949e);
+    --pr: var(--primary, #4f8cff); --prf: var(--primary-foreground, #fff);
+    --ok: var(--success, #3fb950); --wa: var(--warning, #d29922); --er: var(--error, #f85149);
+    background:var(--bg); color:var(--fg); margin:0; font-size:15px; line-height:1.55;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px}
+  .mu{color:var(--mu)}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:650}
+  .h2{font-size:24px;font-weight:700;line-height:1.25}
+  .pr{color:var(--pr)} .ok{color:var(--ok)} .er{color:var(--er)} .wa{color:var(--wa)}
+  .tp{background:color-mix(in srgb,var(--pr) 12%,transparent)}
+  .to{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  .te{background:color-mix(in srgb,var(--er) 11%,transparent)}
+  .seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;padding:3px;background:var(--card);flex-wrap:wrap}
+  .seg button{border:0;background:transparent;color:var(--mu);padding:6px 14px;border-radius:999px;font-size:13.5px;cursor:pointer;font-weight:550}
+  .seg button.on{background:var(--pr);color:var(--prf)}
+  .nav a{color:var(--mu);font-size:13px;padding:6px 10px;border-radius:8px;text-decoration:none;white-space:nowrap}
+  .nav a:hover{color:var(--fg);background:var(--card)}
+  .num{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
+  .step{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--bg);transition:all .15s;text-align:left}
+  .step:hover{border-color:var(--pr)}
+  .step.on{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--bg))}
+  table.m{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:14px}
+  table.m th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:650;padding:0 12px}
+  table.m td{background:var(--bg);padding:12px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);vertical-align:top;transition:all .2s}
+  table.m td:first-child{border-left:1px solid var(--bd);border-radius:10px 0 0 10px}
+  table.m td:last-child{border-right:1px solid var(--bd);border-radius:0 10px 10px 0}
+  table.m tr.hl td{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 9%,var(--bg))}
+  table.m tr.dim td{opacity:.45}
+  .arrow{color:var(--mu);font-size:18px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}
+  .fade{animation:f .3s ease}@keyframes f{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  section{scroll-margin-top:72px}
+</style>
+</head>
+<body class="s antialiased">
+
+<!-- Sticky nav -->
+<div class="sticky top-0 z-20 border-b" style="border-color:var(--bd);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)">
+  <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+    <div class="font-semibold text-sm whitespace-nowrap">HPC Research Hybrid Portal</div>
+    <nav class="nav flex gap-1 overflow-x-auto">
+      <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#policy">Policy check</a><a href="#data">Data strategy</a><a href="#journey">Researcher view</a><a href="#outcomes">Outcomes</a><a href="#roadmap">Roadmap</a><a href="#ask">Decisions</a>
+    </nav>
+  </div>
+</div>
+
+<main class="max-w-6xl mx-auto px-4 py-8 space-y-14">
+
+  <!-- HERO + AUDIENCE LENS -->
+  <section class="space-y-6">
+    <div>
+      <div class="eyebrow">Proposal</div>
+      <h1 class="text-3xl sm:text-4xl font-bold mt-2 leading-tight">Speed up the science.<br><span class="mu font-semibold">Researchers should wait on discovery, not on compute.</span></h1>
+    </div>
+
+    <div class="card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="eyebrow">Who is this for?</div>
+        <div class="seg" id="lens">
+          <button data-a="lead" class="on">Leadership</button>
+          <button data-a="res">Researchers</button>
+          <button data-a="it">IT &amp; Security</button>
+          <button data-a="fin">Finance</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 fade" id="lensBody"></div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" class="space-y-5">
+    <div>
+      <div class="eyebrow">1 · The problem</div>
+      <div class="h2 mt-1">Research is waiting on infrastructure</div>
+    </div>
+    <div class="card p-5 te">
+      <div class="text-lg leading-relaxed"><b>Problem statement:</b> Researchers wait days for compute because the cluster runs at about 95% capacity. Expanding on-prem takes years and capital. We need capacity that grows on demand, <b>without changing how researchers work or loosening data controls</b>.</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="card p-5"><div class="num er">Days</div><div class="font-semibold mt-2">Queues, not compute, set the pace</div><div class="mu text-sm mt-1">The cluster is about 95% busy. Five key pipelines take <b>393 hours</b> per cycle, and large jobs block everyone else.</div></div>
+      <div class="card p-5"><div class="num er">GPU + CPU</div><div class="font-semibold mt-2">Bottlenecks on both sides</div><div class="mu text-sm mt-1">Single-threaded CPU steps, data-loading stalls and job-count caps slow GPU and CPU work alike.</div></div>
+      <div class="card p-5"><div class="num er">Years</div><div class="font-semibold mt-2">Building more on-prem is slow</div><div class="mu text-sm mt-1">New GPUs need power and cooling upgrades plus multi-year capital, and they sit idle between peaks.</div></div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section id="approach" class="space-y-5">
+    <div>
+      <div class="eyebrow">2 · Our approach</div>
+      <div class="h2 mt-1">Keep on-prem. Add the cloud when it helps. Let policy decide.</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="card p-5"><div class="text-2xl">🏛️</div><div class="font-semibold mt-2">Keep on-prem autonomous</div><div class="mu text-sm mt-1">The cluster and archive stay put and keep running even if the cloud or the network link is down.</div></div>
+      <div class="card p-5"><div class="text-2xl">☁️</div><div class="font-semibold mt-2">Make cloud elastic</div><div class="mu text-sm mt-1">Cloud capacity exists only while jobs need it, then scales back to zero. No idle hardware.</div></div>
+      <div class="card p-5"><div class="text-2xl">🧭</div><div class="font-semibold mt-2">Policy-driven, then intelligent</div><div class="mu text-sm mt-1">Simple rules decide placement (data eligibility, budget, wait time). Prediction comes later.</div></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="eyebrow mb-4">How it works — four steps</div>
+      <div class="grid grid-cols-1 md:grid-cols-7 gap-2 items-stretch text-center">
+        <div class="card p-4"><div class="text-xl">⌨️</div><div class="font-semibold text-sm mt-1">Submit as usual</div><div class="mu text-xs mt-1">Same command or portal</div></div>
+        <div class="arrow hidden md:flex items-center justify-center">→</div>
+        <div class="card p-4"><div class="text-xl">🛡️</div><div class="font-semibold text-sm mt-1">Policy check</div><div class="mu text-xs mt-1">Data allowed? Budget? Wait time?</div></div>
+        <div class="arrow hidden md:flex items-center justify-center">→</div>
+        <div class="card p-4"><div class="text-xl">⚡</div><div class="font-semibold text-sm mt-1">Runs where it starts soonest</div><div class="mu text-xs mt-1">On-prem or cloud, automatically</div></div>
+        <div class="arrow hidden md:flex items-center justify-center">→</div>
+        <div class="card p-4"><div class="text-xl">📁</div><div class="font-semibold text-sm mt-1">Results come home</div><div class="mu text-xs mt-1">Same folder, cost recorded</div></div>
+      </div>
+      <div class="mu text-sm mt-4">Under the hood it's built from standard parts: the existing Slurm scheduler with a policy filter, Google Cloud HPC clusters that scale to zero, secure automated data transfer, and per-department budgets with a full audit trail.</div>
+    </div>
+  </section>
+
+  <!-- POLICY CHECK -->
+  <section id="policy" class="space-y-5">
+    <div>
+      <div class="eyebrow">2a · Inside the policy check</div>
+      <div class="h2 mt-1">What it looks at, and how it decides where a job runs</div>
+      <div class="mu mt-1">The check runs automatically within a second of every submission. The researcher doesn't see it.</div>
+    </div>
+
+    <div class="card p-5">
+      <div class="eyebrow mb-3">What the policy reads</div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="card p-3" style="background:var(--bg)"><div class="text-xl">🏷️</div><div class="font-semibold text-sm mt-1">Data classification</div><div class="mu text-xs mt-1">From the dataset registry: research, de-identified, patient or clinical</div></div>
+        <div class="card p-3" style="background:var(--bg)"><div class="text-xl">🧩</div><div class="font-semibold text-sm mt-1">Job type &amp; size</div><div class="mu text-xs mt-1">Batch or interactive; CPUs, GPUs, runtime, container</div></div>
+        <div class="card p-3" style="background:var(--bg)"><div class="text-xl">⏱️</div><div class="font-semibold text-sm mt-1">Expected wait</div><div class="mu text-xs mt-1">From the scheduler's live queue and current load</div></div>
+        <div class="card p-3" style="background:var(--bg)"><div class="text-xl">💳</div><div class="font-semibold text-sm mt-1">Department budget</div><div class="mu text-xs mt-1">Weekly cloud budget remaining vs. this job's cost estimate</div></div>
+        <div class="card p-3" style="background:var(--bg)"><div class="text-xl">📶</div><div class="font-semibold text-sm mt-1">Cloud readiness</div><div class="mu text-xs mt-1">Network link health and available GPU/CPU capacity</div></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-5 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="eyebrow">Decision logic — try it</div>
+          <div class="seg" id="presets">
+            <button data-p="gen" class="on">Genomics job</button>
+            <button data-p="clin">Clinical job</button>
+            <button data-p="int">Interactive</button>
+            <button data-p="bud">Over budget</button>
+          </div>
+        </div>
+        <div class="mu text-xs mt-2">Questions are asked in order, and the first "stop" decides. Click Yes/No to change an answer.</div>
+        <div class="space-y-2 mt-4" id="gates"></div>
+      </div>
+      <div class="lg:col-span-5 space-y-4">
+        <div class="card p-5" id="verdict"></div>
+        <div class="card p-5">
+          <div class="eyebrow mb-3">The four possible outcomes</div>
+          <div class="space-y-3 text-sm">
+            <div class="flex gap-3"><span class="text-lg">🟢</span><div><b>Run on-prem now</b><div class="mu text-xs">Capacity is free, so there's no reason to move anything.</div></div></div>
+            <div class="flex gap-3"><span class="text-lg">🟡</span><div><b>Wait on-prem</b><div class="mu text-xs">It will start soon enough, or the budget or cloud isn't available. Re-checked automatically.</div></div></div>
+            <div class="flex gap-3"><span class="text-lg">🔵</span><div><b>Burst to the cloud</b><div class="mu text-xs">Allowed, worth it and affordable. Starts in minutes instead of hours.</div></div></div>
+            <div class="flex gap-3"><span class="text-lg">🔒</span><div><b>On-prem only</b><div class="mu text-xs">Policy says this work never leaves the site (clinical or interactive).</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-4 text-sm mu">
+      <b style="color:var(--fg)">How it's built:</b> the rules live in the scheduler's submit filter, so there's no new system in front of researchers. Slurm federation lets an allowed job start wherever it can start first, and the unused copy is cancelled. Every decision is logged with its reason, so finance and security can audit it.
+    </div>
+  </section>
+
+  <!-- DATA STRATEGY -->
+  <section id="data" class="space-y-5">
+    <div>
+      <div class="eyebrow">2b · Data strategy</div>
+      <div class="h2 mt-1">The archive stays put. Only the data a job needs moves, and only when allowed.</div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5"><div class="text-2xl">🏛️</div><div class="font-semibold mt-2">The archive never moves</div><div class="mu text-sm mt-1">Petabytes stay on-prem. Only a job's active working set (typically 0.1–12 TB) travels.</div></div>
+      <div class="card p-5"><div class="text-2xl">🔐</div><div class="font-semibold mt-2">Eligibility before movement</div><div class="mu text-sm mt-1">Data is checked against its classification before anything is copied or provisioned.</div></div>
+      <div class="card p-5"><div class="text-2xl">♻️</div><div class="font-semibold mt-2">Move once, reuse</div><div class="mu text-sm mt-1">Staged data is cached for 7 days. If it hasn't changed, the next job skips the transfer.</div></div>
+      <div class="card p-5"><div class="text-2xl">✅</div><div class="font-semibold mt-2">Verify, then clean up</div><div class="mu text-sm mt-1">Every copy is checksummed. Nothing is deleted until results are verified at home.</div></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="eyebrow mb-3">Data lifecycle for a cloud job — click a step</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" id="dsteps"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 fade" id="dbody"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-5 lg:col-span-7">
+        <div class="eyebrow mb-3">Building blocks</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div><b>Dataset registry</b><div class="mu text-xs">Built automatically from job inputs. Knows each dataset's classification, location and whether it's already staged.</div></div>
+          <div><b>Private network link</b><div class="mu text-xs">Cloud Interconnect with redundant links: predictable, high-bandwidth and off the public internet.</div></div>
+          <div><b>Managed transfer</b><div class="mu text-xs">Storage Transfer Service with throttling, incremental sync and checksums.</div></div>
+          <div><b>Secure landing zone</b><div class="mu text-xs">Regional Cloud Storage with customer-managed encryption, a security perimeter and audit logging.</div></div>
+          <div><b>High-speed scratch</b><div class="mu text-xs">Managed Lustre shared file system for jobs that need high throughput.</div></div>
+          <div><b>Reference cache</b><div class="mu text-xs">Reference genomes and AI model weights pre-staged once and shared by every job.</div></div>
+        </div>
+      </div>
+      <div class="card p-5 lg:col-span-5 tp">
+        <div class="eyebrow pr">Why transfer time isn't the bottleneck</div>
+        <div class="num mt-2">~25 min</div>
+        <div class="text-sm mt-1">to move a 12 TB working set over a 100 Gbps link (realistic throughput), compared with queue waits of <b>days</b>.</div>
+        <div class="mu text-xs mt-3">The real value of the data layer is knowing what may leave the site, what is already staged, and what it costs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section id="journey" class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="eyebrow">3 · What it looks like for a researcher</div>
+        <div class="h2 mt-1">One platform for them. Two pools underneath.</div>
+      </div>
+      <div class="seg" id="jcase">
+        <button data-c="0" class="on">Genomics job (bursts)</button>
+        <button data-c="1">Clinical job (stays on-prem)</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-2" id="jsteps"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 fade" id="jbody"></div>
+    <div class="card p-4 flex flex-wrap items-center justify-between gap-3" id="jsum"></div>
+  </section>
+
+  <!-- OUTCOMES MAP -->
+  <section id="outcomes" class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="eyebrow">4 · From problem to business outcome</div>
+        <div class="h2 mt-1">Every part of the approach maps to a measurable outcome</div>
+      </div>
+      <div class="mu text-sm" id="mapHint"></div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="m min-w-[760px]">
+        <thead><tr><th style="width:24%">Problem</th><th style="width:30%">→ How we address it</th><th style="width:22%">→ Business outcome</th><th style="width:24%">How we measure it</th></tr></thead>
+        <tbody id="map"></tbody>
+      </table>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="eyebrow">Expected results (reference benchmarks)</div>
+        <div class="seg" id="stage"><button data-s="1" class="on">Phase 3 · move as-is</button><button data-s="2">Phase 5 · GPU-accelerated</button></div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4" id="tiles"></div>
+      <div class="mu text-xs mt-3">Based on reference benchmarks for five key research pipelines. Cost figures are non-binding Spot estimates before discounts.</div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" class="space-y-5">
+    <div>
+      <div class="eyebrow">5 · Roadmap</div>
+      <div class="h2 mt-1">Start small, prove value, then scale</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+      <div class="card p-4"><div class="tag">Phase 1</div><div class="font-semibold mt-2">Discover</div><div class="mu text-sm mt-1">Measure wait times, classify data, request cloud capacity.</div><div class="text-xs mt-3 pr">Value: baseline &amp; decisions</div></div>
+      <div class="card p-4"><div class="tag">Phase 2</div><div class="font-semibold mt-2">Data foundation</div><div class="mu text-sm mt-1">Secure network link, landing zone, security perimeter, identity.</div><div class="text-xs mt-3 pr">Value: safe to move data</div></div>
+      <div class="card p-4 tp" style="border-color:var(--pr)"><div class="tag" style="border-color:var(--pr);color:var(--pr)">Phase 3 · quick win</div><div class="font-semibold mt-2">Cloud pilot</div><div class="mu text-sm mt-1">Run key pipelines in the cloud, unchanged, on research data.</div><div class="text-xs mt-3 pr">Value: ~12× faster cycle</div></div>
+      <div class="card p-4"><div class="tag">Phase 4</div><div class="font-semibold mt-2">Bursting</div><div class="mu text-sm mt-1">Automatic placement, budgets and chargeback for all eligible jobs.</div><div class="text-xs mt-3 pr">Value: shorter queues for everyone</div></div>
+      <div class="card p-4"><div class="tag">Phase 5</div><div class="font-semibold mt-2">Optimise</div><div class="mu text-sm mt-1">GPU-accelerated tools, predictive placement, cost tuning.</div><div class="text-xs mt-3 pr">Value: 18–68× faster, ~78% lower cost</div></div>
+    </div>
+  </section>
+
+  <!-- ASK -->
+  <section id="ask" class="space-y-5">
+    <div>
+      <div class="eyebrow">6 · What we need</div>
+      <div class="h2 mt-1">Decisions to move forward</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="card p-5 space-y-3">
+        <div class="flex gap-3"><div class="pr font-bold">1</div><div><b>Approve Phases 1–3</b> as a time-boxed pilot on research data.</div></div>
+        <div class="flex gap-3"><div class="pr font-bold">2</div><div><b>Name owners</b> for data classification, budgets, and day-to-day operations.</div></div>
+        <div class="flex gap-3"><div class="pr font-bold">3</div><div><b>Set the guardrails:</b> wait-time threshold for bursting and weekly budget per department.</div></div>
+        <div class="flex gap-3"><div class="pr font-bold">4</div><div><b>Secure GPU capacity</b> early with the cloud provider (reservations or scheduled capacity).</div></div>
+      </div>
+      <div class="card p-5 to">
+        <div class="eyebrow ok">The one-line message</div>
+        <div class="text-xl font-semibold mt-2 leading-snug" id="oneLiner"></div>
+        <a href="digital-twin.html" class="inline-block mt-4 text-sm pr underline">Open the detailed digital twin (deep dive) →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mu text-xs pb-8">Illustrative proposal. Figures come from reference benchmarks and assumptions; validate them in Phase 1.</footer>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+
+/* ---------- Audience lens ---------- */
+const LENS={
+  lead:{intent:'Approve a phased, low-risk programme.',msg:'Results days sooner, with no new data-centre build and no disruption to researchers.',care:['Time to discovery','Capital avoided','Risk kept low'],rows:[0,1,2],line:'Faster science now, without a multi-year build, by adding cloud capacity only when researchers are waiting.'},
+  res:{intent:'Build confidence that nothing changes in how they work.',msg:'Submit the way you do today. Results arrive faster, in the same folder.',care:['Shorter waits','No new tools','Same results'],rows:[0,1,3],line:'Keep working exactly as you do. Your jobs just start sooner.'},
+  it:{intent:'Show the platform is controlled, secure and auditable.',msg:'Two independent pools and one policy layer. Security settings are fixed and every job is audited.',care:['On-prem stays autonomous','Data stays governed','Standard, supportable parts'],rows:[3,4,5],line:'A controlled extension of the cluster we already run, with no exceptions to security policy.'},
+  fin:{intent:'Show cloud spend is predictable and attributable.',msg:'Pay only while bursting, capped by department budgets and charged back to grants.',care:['No idle hardware','Budget caps','Chargeback to grants'],rows:[2,5],line:'Spend tracks demand, stays within budget caps and is attributed to the department or grant that used it.'},
+};
+let lens='lead';
+function renderLens(){
+  const L=LENS[lens];
+  $('#lensBody').innerHTML=`
+    <div><div class="eyebrow">Intent</div><div class="mt-1 font-semibold">${L.intent}</div></div>
+    <div><div class="eyebrow">Key message</div><div class="mt-1 text-lg font-semibold pr leading-snug">"${L.msg}"</div></div>
+    <div><div class="eyebrow">What they care about</div><div class="mt-2 flex flex-wrap gap-2">${L.care.map(c=>`<span class="tag" style="color:var(--fg)">${c}</span>`).join('')}</div></div>`;
+  $('#lensBody').classList.remove('fade'); void $('#lensBody').offsetWidth; $('#lensBody').classList.add('fade');
+  $('#oneLiner').textContent=L.line;
+  const names={lead:'Leadership',res:'Researchers',it:'IT & Security',fin:'Finance'};
+  $('#mapHint').innerHTML=`Highlighted for <b style="color:var(--fg)">${names[lens]}</b>`;
+  renderMap();
+}
+$('#lens').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; lens=b.dataset.a; [...$('#lens').children].forEach(x=>x.classList.toggle('on',x===b)); renderLens();});
+
+/* ---------- Problem → approach → outcome map ---------- */
+const MAP=[
+  ['Days-long queues at ~95% load','Send eligible jobs to the cloud when the expected wait exceeds a set threshold','Faster time to results and discovery','Key pipeline cycle: 393 h → 33 h (Phase 3) → ~10 h (Phase 5)'],
+  ['Slow single-threaded CPU and data steps','Swap in proven GPU-accelerated tools that give equivalent results','More research per week from the same team','18–68× faster per pipeline, with validated concordance'],
+  ['On-prem expansion is slow and capital-heavy','Pay-per-use cloud capacity that scales to zero','Avoided capital spend; cost follows demand','~78% lower compute cost per batch (Spot estimate)'],
+  ['Fear of disrupting researchers','Same scheduler, containers, scripts and file paths','Adoption with no retraining','Zero code rewrites; user satisfaction'],
+  ['Data and compliance risk','Fixed security settings, data eligibility checks, clinical work stays on-prem','Compliance maintained while scaling','100% of jobs audited; zero patient data outside approved controls'],
+  ['Unpredictable cloud bills','Department budgets, hard caps, chargeback to grants','Predictable, attributable spend','100% of cloud cost attributed to a department or grant'],
+];
+function renderMap(){
+  const hl=LENS[lens].rows;
+  $('#map').innerHTML=MAP.map((r,i)=>`<tr class="${hl.includes(i)?'hl':'dim'}">
+    <td><span class="er">●</span> ${r[0]}</td>
+    <td>${r[1]}</td>
+    <td class="font-semibold">${r[2]}</td><td class="mu">${r[3]}</td></tr>`).join('');
+}
+
+/* ---------- Outcome tiles ---------- */
+const TILES={
+  1:[['11.9×','faster key-pipeline cycle','393 h → 32.9 h','ok'],['0','code rewrites','existing containers as-is','pr'],['0 PB','archive moved','only active datasets travel','pr'],['100%','jobs audited &amp; attributed','budgets + chargeback','ok']],
+  2:[['39×','faster key-pipeline cycle','393 h → ~10 h','ok'],['18–68×','faster per pipeline','GPU-accelerated tools','ok'],['~78%','lower compute cost per batch','Spot estimate','pr'],['100%','jobs audited &amp; attributed','budgets + chargeback','ok']],
+};
+let stage=1;
+function renderTiles(){ $('#tiles').innerHTML=TILES[stage].map(([n,l,s,c])=>`<div class="fade"><div class="num ${c}">${n}</div><div class="font-semibold text-sm mt-1">${l}</div><div class="mu text-xs">${s}</div></div>`).join(''); }
+$('#stage').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stage=+b.dataset.s; [...$('#stage').children].forEach(x=>x.classList.toggle('on',x===b)); renderTiles();});
+
+/* ---------- Journey ---------- */
+const CASES=[
+  {sum:['Time to results','≈ 1 hour','instead of ≈ 38 hours (14 h queue + 24 h run)'],
+   steps:[
+    ['Submit','⌨️ Types the same command as always: <code>sbatch tumor_wgs.sh</code>','The policy filter reads the job: what data it uses, how big it is, which department.'],
+    ['Policy check','⏳ Sees a normal "pending" job.','Data is de-identified research, so it may leave the site. Budget is available. The cluster wait is ~14 h, over the 4 h threshold, so a cloud copy is allowed.'],
+    ['Data moves','📊 Portal shows "Preparing data, step 4 of 9".','Input is locked with a snapshot, sent over a private network link, and checked against checksums before compute starts.'],
+    ['Runs','▶️ Sees "Running" and can read the log at the usual path.','Cloud nodes start in about 5 minutes, run the same container, then shut down. If a node is reclaimed, the job restarts automatically.'],
+    ['Results','✅ Gets an email: "Completed in 56 min. Results are in your folder."','Results return to the usual folder and are verified. Cloud scratch is deleted, the $1.90 cost is charged to the grant, and an audit record is written.'],
+   ]},
+  {sum:['Placement','Stays on-prem','by policy, and its queue moves faster because research jobs burst out'],
+   steps:[
+    ['Submit','⌨️ Submits the validated clinical workflow as usual.','The policy filter reads the job and its data.'],
+    ['Policy check','⏳ Sees a normal "pending" job.','The data is classified as clinically reported, so no cloud copy is created even if the cluster is busy. The reason is logged.'],
+    ['Data stays','🔒 Nothing changes for them.','Data never leaves the data centre.'],
+    ['Runs','▶️ The job starts sooner than before.','Research jobs that burst to the cloud free up on-prem capacity for clinical work.'],
+    ['Results','✅ Gets the usual completion notice.','The audit trail records "ran on-prem, reason: clinical" as evidence for compliance reviews.'],
+   ]},
+];
+let jc=0, js=0;
+function renderJourney(){
+  const C=CASES[jc];
+  $('#jsteps').innerHTML=C.steps.map((s,i)=>`<button class="step ${i===js?'on':''}" data-i="${i}"><div class="mu text-xs">Step ${i+1}</div><div class="font-semibold text-sm">${s[0]}</div></button>`).join('');
+  const s=C.steps[js];
+  $('#jbody').innerHTML=`
+    <div class="card p-5 to"><div class="eyebrow ok">👤 What the researcher sees</div><div class="text-lg mt-2 leading-snug">${s[1]}</div></div>
+    <div class="card p-5 tp"><div class="eyebrow pr">⚙️ What happens behind the scenes</div><div class="mt-2 leading-relaxed">${s[2]}</div></div>`;
+  $('#jbody').classList.remove('fade'); void $('#jbody').offsetWidth; $('#jbody').classList.add('fade');
+  $('#jsum').innerHTML=`<div class="mu text-sm">Researcher effort: <b style="color:var(--fg)">one submission</b>. Everything else is automatic.</div>
+    <div class="text-sm"><span class="mu">${C.sum[0]}:</span> <b class="ok text-lg">${C.sum[1]}</b> <span class="mu">${C.sum[2]}</span></div>
+    <div class="flex gap-2"><button class="step !py-1.5" id="jprev">◀</button><button class="step !py-1.5" id="jnext">Next ▶</button></div>`;
+  $('#jprev').onclick=()=>{ js=Math.max(0,js-1); renderJourney(); };
+  $('#jnext').onclick=()=>{ js=(js+1)%C.steps.length; renderJourney(); };
+}
+$('#jsteps').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(b){ js=+b.dataset.i; renderJourney(); }});
+$('#jcase').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; jc=+b.dataset.c; js=0; [...$('#jcase').children].forEach(x=>x.classList.toggle('on',x===b)); renderJourney();});
+
+/* ---------- Policy decision logic ---------- */
+const GATES=[
+  {q:'Is the data allowed to leave the site?',sig:'Data classification',no:{o:'lock',why:'Clinical or restricted data stays on-prem by policy.'}},
+  {q:'Is it a batch job (not interactive)?',sig:'Job type',no:{o:'lock',why:'Interactive sessions stay on-prem for responsiveness.'}},
+  {q:'Does it have to wait on-prem?',sig:'Live queue',no:{o:'now',why:'Capacity is free on-prem, so it runs there immediately.'}},
+  {q:'Is the expected wait longer than the threshold (e.g. 4 h)?',sig:'Expected wait',no:{o:'wait',why:'It will start soon enough on-prem. Moving it would not help.'}},
+  {q:'Does the department have budget left for this job?',sig:'Budget',no:{o:'wait',why:'Over the weekly budget, so it waits on-prem and the budget owner is notified.'}},
+  {q:'Is the cloud ready (link healthy, capacity available)?',sig:'Cloud readiness',no:{o:'wait',why:'Cloud not ready. It waits on-prem and is re-checked automatically.'}},
+];
+const PRESETS={gen:[1,1,1,1,1,1],clin:[0,1,1,1,1,1],int:[1,0,1,1,1,1],bud:[1,1,1,1,0,1]};
+const OUT={
+  now:{i:'🟢',t:'Run on-prem now',c:'ok',d:'Starts immediately on the existing cluster.'},
+  wait:{i:'🟡',t:'Wait on-prem',c:'wa',d:'Stays in the normal queue and is re-checked automatically as conditions change.'},
+  cloud:{i:'🔵',t:'Burst to the cloud',c:'pr',d:'Cloud nodes start in minutes, data moves securely, results come back to the same folder.'},
+  lock:{i:'🔒',t:'On-prem only',c:'er',d:'Never leaves the site. The decision and reason are logged.'},
+};
+let ans=[...PRESETS.gen];
+function renderGates(){
+  let stopAt=-1; for(let i=0;i<GATES.length;i++){ if(!ans[i]){ stopAt=i; break; } }
+  $('#gates').innerHTML=GATES.map((g,i)=>{
+    const reached=stopAt===-1||i<=stopAt, pass=ans[i]===1, isStop=i===stopAt;
+    const st=!reached?'opacity:.4':'';
+    const bd=isStop?'border-color:var(--er)':reached&&pass?'border-color:color-mix(in srgb,var(--ok) 60%,var(--bd))':'';
+    return `<div class="card p-3 flex items-center gap-3" style="background:var(--bg);${st};${bd}">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-none ${!reached?'mu':isStop?'er':'ok'}" style="border:1.5px solid currentColor">${!reached?i+1:isStop?'✕':'✓'}</div>
+      <div class="flex-1 min-w-0"><div class="text-sm font-medium">${g.q}</div><div class="mu text-xs">Reads: ${g.sig}${isStop?` · <span class="er">${g.no.why}</span>`:''}</div></div>
+      <div class="seg" style="padding:2px"><button data-g="${i}" data-v="1" class="${pass?'on':''}" style="padding:3px 10px">Yes</button><button data-g="${i}" data-v="0" class="${!pass?'on':''}" style="padding:3px 10px">No</button></div>
+    </div>`;}).join('');
+  const o=stopAt===-1?OUT.cloud:OUT[GATES[stopAt].no.o];
+  $('#verdict').innerHTML=`<div class="eyebrow">Decision</div><div class="text-2xl font-bold mt-2 ${o.c}">${o.i} ${o.t}</div><div class="text-sm mt-2">${o.d}</div>
+    <div class="mu text-xs mt-3">Logged: <span style="font-family:ui-monospace,monospace">decision=${o.t.toLowerCase().replace(/ /g,'-')} reason=${stopAt===-1?'all-checks-passed':GATES[stopAt].sig.toLowerCase().replace(/ /g,'-')}</span></div>`;
+  $('#verdict').classList.remove('fade'); void $('#verdict').offsetWidth; $('#verdict').classList.add('fade');
+}
+$('#gates').addEventListener('click',e=>{const b=e.target.closest('[data-g]'); if(!b) return; ans[+b.dataset.g]=+b.dataset.v; [...$('#presets').children].forEach(x=>x.classList.remove('on')); renderGates();});
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; ans=[...PRESETS[b.dataset.p]]; [...$('#presets').children].forEach(x=>x.classList.toggle('on',x===b)); renderGates();});
+
+/* ---------- Data lifecycle ---------- */
+const DL=[
+  ['🔐','Check eligibility','Before anything is provisioned, the dataset\'s classification confirms it may leave the site.','If not allowed, the job stays on-prem. Nothing is copied.'],
+  ['📌','Register &amp; lock','The dataset is recorded in the registry and locked with a snapshot and checksums, so files can\'t change mid-copy.','If the lock fails, the job is rejected and the researcher is told why.'],
+  ['🏗️','Prepare landing zone','A regional bucket and fast scratch space are ready, with encryption, a security perimeter and audit logging always on.','Retry; if it still fails, run on-prem.'],
+  ['🚚','Transfer input','Data travels over the private link, or the copy is skipped if it\'s already staged and unchanged.','Automatic retry. Pauses safely if the link drops.'],
+  ['🧮','Verify','Checksums in the cloud must match the locked source before compute is allowed to start.','Re-send only the mismatched files. Compute stays blocked.'],
+  ['⚡','Compute','Cloud nodes run the same container, then scale to zero.','If a node is reclaimed, the job restarts automatically. Input is kept for a retry window.'],
+  ['📁','Return results','Results go to the destination the researcher chose, which is required for every job.','Results stay in the cloud until the return succeeds.'],
+  ['🧹','Validate &amp; clean up','Destination checksums match, then scratch is deleted and the cost and audit record are written. The input stays cached for 7 days.','If validation fails, cleanup is blocked, with a hard retention limit before any deletion.'],
+];
+let ds=0;
+function renderDL(){
+  $('#dsteps').innerHTML=DL.map((d,i)=>`<button class="step ${i===ds?'on':''}" data-d="${i}"><div class="text-lg">${d[0]}</div><div class="mu text-xs">Step ${i+1}</div><div class="font-semibold text-xs leading-snug">${d[1]}</div></button>`).join('');
+  const d=DL[ds];
+  $('#dbody').innerHTML=`<div class="card p-4 to"><div class="eyebrow ok">What happens</div><div class="mt-1">${d[2]}</div></div>
+    <div class="card p-4" style="background:color-mix(in srgb,var(--wa) 10%,transparent)"><div class="eyebrow wa">If something goes wrong</div><div class="mt-1">${d[3]}</div></div>`;
+  $('#dbody').classList.remove('fade'); void $('#dbody').offsetWidth; $('#dbody').classList.add('fade');
+}
+$('#dsteps').addEventListener('click',e=>{const b=e.target.closest('[data-d]'); if(b){ ds=+b.dataset.d; renderDL(); }});
+
+renderGates(); renderDL();
+renderLens(); renderTiles(); renderJourney();
+</script>
+</body>
+</html>

@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HPC Research Hybrid Portal — Digital Twin</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  .twin{
+    --t-bg: var(--background, #0d1117);
+    --t-card: var(--card, #161b22);
+    --t-border: var(--border, #30363d);
+    --t-fg: var(--foreground, #e6edf3);
+    --t-muted: var(--muted-foreground, #8b949e);
+    --t-primary: var(--primary, #4f8cff);
+    --t-primary-fg: var(--primary-foreground, #ffffff);
+    --t-success: var(--success, #3fb950);
+    --t-warning: var(--warning, #d29922);
+    --t-error: var(--error, #f85149);
+    --t-c1: var(--chart-1, #4f8cff);
+    --t-c2: var(--chart-2, #3fb950);
+    --t-c3: var(--chart-3, #d29922);
+    --t-c4: var(--chart-4, #a371f7);
+    --t-c5: var(--chart-5, #f778ba);
+    --t-c6: var(--chart-6, #39c5cf);
+    background: var(--t-bg); color: var(--t-fg); margin:0; font-size:14px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card{background:var(--t-card);border:1px solid var(--t-border);border-radius:12px}
+  .muted{color:var(--t-muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--t-border);white-space:nowrap}
+  .btn{padding:6px 12px;border-radius:8px;border:1px solid var(--t-border);background:var(--t-card);color:var(--t-fg);font-size:13px;cursor:pointer;transition:border-color .15s}
+  .btn:hover{border-color:var(--t-primary)}
+  .btn-primary{background:var(--t-primary);color:var(--t-primary-fg);border-color:var(--t-primary)}
+  .btn-warn{border-color:color-mix(in srgb,var(--t-warning) 60%,transparent)}
+  .tab{padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--t-muted);border:1px solid transparent;white-space:nowrap}
+  .tab:hover{color:var(--t-fg)}
+  .tab.active{color:var(--t-fg);background:var(--t-card);border-color:var(--t-border)}
+  input[type=range]{accent-color:var(--t-primary);width:100%}
+  input[type=checkbox]{accent-color:var(--t-primary)}
+  select{background:var(--t-card);color:var(--t-fg);border:1px solid var(--t-border);border-radius:6px;padding:5px 6px;font-size:13px;width:100%}
+  .lbl{font-size:12px;color:var(--t-muted);display:flex;justify-content:space-between;gap:8px}
+  .lbl b{color:var(--t-fg);font-weight:600;font-variant-numeric:tabular-nums}
+  .kv{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+  .tnum{font-variant-numeric:tabular-nums}
+  .sec-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t-muted);font-weight:600}
+  .tint-p{background:color-mix(in srgb,var(--t-primary) 14%,transparent)}
+  .tint-s{background:color-mix(in srgb,var(--t-success) 14%,transparent)}
+  .tint-w{background:color-mix(in srgb,var(--t-warning) 16%,transparent)}
+  .tint-e{background:color-mix(in srgb,var(--t-error) 14%,transparent)}
+  .bd-p{border-color:var(--t-primary)!important}.bd-s{border-color:var(--t-success)!important}.bd-w{border-color:var(--t-warning)!important}.bd-e{border-color:var(--t-error)!important}
+  .c-p{color:var(--t-primary)}.c-s{color:var(--t-success)}.c-w{color:var(--t-warning)}.c-e{color:var(--t-error)}
+  svg text{fill:var(--t-fg);font-size:12px;font-family:inherit}
+  svg text.m{fill:var(--t-muted)}
+  svg text.h{font-weight:650;font-size:13px}
+  .frame{fill:var(--t-card);stroke:var(--t-border)}
+  .box{fill:var(--t-bg);stroke:var(--t-border)}
+  .cell-free{fill:transparent;stroke:var(--t-border)}
+  .log-row{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--t-border) 70%,transparent);font-size:12px}
+  .scroll{overflow-y:auto}
+  .scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--t-border);border-radius:8px}
+  .step{border:1px solid var(--t-border);border-radius:10px;padding:10px;background:var(--t-bg);transition:all .25s}
+  .pulse{animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--t-primary) 50%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+  .bar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--t-border) 70%,transparent);overflow:hidden}
+  .bar>div{height:100%;border-radius:999px}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{text-align:left;color:var(--t-muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--t-border);white-space:nowrap}
+  table.t td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--t-border) 60%,transparent);vertical-align:top}
+  table.t tr.click:hover td{background:color-mix(in srgb,var(--t-primary) 8%,transparent);cursor:pointer}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  pre{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--t-bg);border:1px solid var(--t-border);border-radius:8px;padding:10px;margin:0}
+  .dot{width:10px;height:10px;border-radius:999px;display:inline-block;flex:none}
+  .arch{border:1px solid var(--t-border);border-radius:10px;padding:10px;background:var(--t-bg);cursor:pointer;transition:all .15s}
+  .arch:hover,.arch.sel{border-color:var(--t-primary);background:color-mix(in srgb,var(--t-primary) 10%,var(--t-bg))}
+  /* Journey */
+  .win{border:1px solid var(--t-border);border-radius:10px;overflow:hidden;background:var(--t-bg)}
+  .winbar{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:var(--t-muted);border-bottom:1px solid var(--t-border);background:color-mix(in srgb,var(--t-border) 35%,var(--t-card))}
+  .wdots{display:inline-flex;gap:4px}.wdots i{width:9px;height:9px;border-radius:99px;background:var(--t-border);display:inline-block}
+  .term{border:0;border-radius:0;background:transparent;padding:10px 12px;line-height:1.55}
+  .fld{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed color-mix(in srgb,var(--t-border) 70%,transparent);font-size:12.5px}
+  .fld .v{background:var(--t-card);border:1px solid var(--t-border);border-radius:6px;padding:3px 8px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .jr-edge{stroke:var(--t-border);stroke-width:1.4;fill:none;opacity:.8}
+  .jr-edge-on{stroke:var(--t-primary);stroke-width:2.6;fill:none;stroke-dasharray:7 5;animation:dash .7s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-12}}
+  .jr-node rect{fill:var(--t-bg);stroke:var(--t-border);transition:all .25s}
+  .jr-node.on rect{fill:color-mix(in srgb,var(--t-primary) 18%,var(--t-bg));stroke:var(--t-primary);stroke-width:2}
+  .jr-node.dim{opacity:.4}
+  .lane{fill:color-mix(in srgb,var(--t-border) 18%,transparent);stroke:var(--t-border);stroke-dasharray:4 4}
+  .jstep{border:1px solid var(--t-border);border-radius:10px;padding:8px 10px;min-width:0;cursor:pointer;background:var(--t-bg);transition:all .15s}
+  .jstep:hover{border-color:var(--t-primary)}
+  .jstep.cur{border-color:var(--t-primary);background:color-mix(in srgb,var(--t-primary) 14%,var(--t-bg))}
+  .jstep.past{opacity:.7}
+  .persona{border:1px solid var(--t-border);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--t-bg);text-align:left;transition:all .15s}
+  .persona:hover{border-color:var(--t-primary)}
+  .persona.sel{border-color:var(--t-primary);background:color-mix(in srgb,var(--t-primary) 12%,var(--t-bg))}
+  .avatar{width:36px;height:36px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--t-primary-fg);flex:none}
+  .fade-in{animation:fi .35s ease}
+  @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="twin antialiased">
+<div class="max-w-[1560px] mx-auto p-3 sm:p-5 space-y-4">
+
+  <!-- Header -->
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <div class="sec-title">HPC Research Hybrid Portal</div>
+      <h1 class="text-xl sm:text-2xl font-semibold mt-1">Digital twin: on-prem HPC + Google Cloud</h1>
+      <p class="muted text-sm mt-1 max-w-3xl">Speed up the science: researchers submit jobs exactly as today; the platform decides — by policy — whether a job runs on-prem or bursts to Google Cloud, moves the data safely, and returns results.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class="chip"><span class="dot" style="background:var(--t-success)"></span>Keep on-prem autonomous</span>
+      <span class="chip"><span class="dot" style="background:var(--t-primary)"></span>Make cloud elastic</span>
+      <span class="chip"><span class="dot" style="background:var(--t-c4)"></span>Policy-driven, then intelligent</span>
+      <span class="chip"><span class="dot" style="background:var(--t-c6)"></span>One scheduler, unchanged containers</span>
+      <span class="chip"><span class="dot" style="background:var(--t-error)"></span>Secure by default</span>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="flex gap-1 overflow-x-auto whitespace-nowrap border-b pb-2" style="border-color:var(--t-border)" id="tabs">
+    <div class="tab active" data-tab="journey">① User journey</div>
+    <div class="tab" data-tab="twin">② Digital twin (live)</div>
+    <div class="tab" data-tab="flow">③ Request flow &amp; policy</div>
+    <div class="tab" data-tab="life">④ Data lifecycle</div>
+    <div class="tab" data-tab="pipes">⑤ Flagship pipelines</div>
+    <div class="tab" data-tab="arch">⑥ Architecture &amp; roadmap</div>
+  </nav>
+
+  <!-- ================= TAB 0: USER JOURNEY ================= -->
+  <section id="tab-journey" class="space-y-4">
+    <!-- Two views explainer -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="card p-4 tint-s">
+        <div class="sec-title c-s">What researchers experience — one platform</div>
+        <ul class="text-sm mt-2 space-y-1">
+          <li>✓ Same entry points: <b>sbatch</b> on the login node or <b>Open OnDemand</b></li>
+          <li>✓ Same containers, same scripts, same <span class="mono">/data/…</span> paths</li>
+          <li>✓ One queue, plain-language status, honest ETAs</li>
+          <li>✓ Results land in the folder they chose — with a notification</li>
+          <li>✓ No cloud accounts, no data copying, no "where should I run?" decision</li>
+        </ul>
+      </div>
+      <div class="card p-4 tint-p">
+        <div class="sec-title c-p">What the platform does underneath — two pools, one control plane</div>
+        <ul class="text-sm mt-2 space-y-1">
+          <li>⚙ <b>Submit filter</b> applies policy: data eligibility, workload type, budget</li>
+          <li>⚙ <b>Slurm federation</b> starts the job wherever it can start first — on-prem or in the cloud</li>
+          <li>⚙ <b>Data orchestration</b> pins, transfers, validates and returns data</li>
+          <li>⚙ <b>Cluster Toolkit</b> boots cloud nodes on demand and scales to zero</li>
+          <li>⚙ <b>FinOps &amp; audit</b> reserve budget, charge back to grants, record every decision</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Personas -->
+    <div class="card p-4">
+      <div class="sec-title mb-3">Pick a researcher journey</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="jr-personas"></div>
+      <div id="jr-persona" class="mt-3"></div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="card p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
+        <div class="sec-title">Journey steps</div>
+        <div class="flex gap-2">
+          <button class="btn" id="jr-prev">◀ Back</button>
+          <button class="btn btn-primary" id="jr-play">▶ Play journey</button>
+          <button class="btn" id="jr-next">Next ▶</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2" id="jr-steps"></div>
+    </div>
+
+    <!-- Dual view -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-4 lg:col-span-5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="sec-title c-s">👤 What the researcher sees</div>
+          <span id="jr-actor"></span>
+        </div>
+        <div class="text-base font-semibold mt-2" id="jr-title"></div>
+        <div class="text-xs muted mono" id="jr-time"></div>
+        <div class="mt-3 space-y-3" id="jr-ui"></div>
+        <div class="mt-3 text-sm p-3 rounded-lg tint-s" id="jr-cap"></div>
+      </div>
+      <div class="card p-4 lg:col-span-7 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="sec-title c-p">⚙ What happens behind the scenes</div>
+          <span class="text-xs muted" id="jr-ops"></span>
+        </div>
+        <div class="overflow-x-auto mt-2"><svg id="jr-svg" viewBox="0 0 900 430" class="w-full min-w-[640px]" role="img" aria-label="Backend architecture with active components highlighted"></svg></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+          <div><div class="text-xs muted font-semibold mb-1">Technical detail</div><ul class="text-sm space-y-1.5 list-disc pl-4" id="jr-tech"></ul></div>
+          <div><div class="text-xs muted font-semibold mb-1">System trace</div><pre id="jr-code"></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="jr-summary"></div>
+  </section>
+
+  <!-- ================= TAB 1: DIGITAL TWIN ================= -->
+  <section id="tab-twin" class="space-y-4 hidden">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <!-- Controls -->
+      <aside class="xl:col-span-3 space-y-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="sec-title">Simulation</div>
+            <div class="mono tnum text-sm" id="clock">D1 00:00</div>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary flex-1" id="btnPlay">❚❚ Pause</button>
+            <button class="btn" id="btnReset" title="Reset simulation">↺ Reset</button>
+          </div>
+          <div>
+            <div class="lbl">Speed <b id="vSpeed">1 h / sec</b></div>
+            <input type="range" id="speed" min="0" max="4" value="1">
+          </div>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="bursting" checked> Cloud bursting enabled</label>
+          <div>
+            <div class="lbl">Software stage</div>
+            <select id="stage">
+              <option value="s1">Stage 1 — unchanged containers (Phase 3)</option>
+              <option value="s2">Stage 2 — GPU engines (Phase 5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="sec-title">Demand &amp; on-prem</div>
+          <div><div class="lbl">Job arrivals <b id="vRate">4 / h</b></div><input type="range" id="rate" min="1" max="12" value="4"></div>
+          <div><div class="lbl">On-prem baseline load (other users) <b id="vLoad">92%</b></div><input type="range" id="load" min="80" max="97" value="92"></div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="sec-title">Broker policy (submit filter)</div>
+          <div><div class="lbl">Burst when expected wait ≥ <b id="vThr">4 h</b></div><input type="range" id="thr" min="0" max="24" value="4"></div>
+          <div><div class="lbl">Weekly burst budget per department <b id="vBud">$5.0k</b></div><input type="range" id="bud" min="500" max="20000" step="500" value="5000"></div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="sec-title">Cloud &amp; network</div>
+          <div><div class="lbl">Cloud Interconnect</div>
+            <select id="bw"><option value="10">10 Gbps</option><option value="100" selected>100 Gbps (2× redundant)</option><option value="200">200 Gbps</option></select></div>
+          <div><div class="lbl">GPU capacity model</div>
+            <select id="cap"><option value="spot">Spot VMs (cheapest, can be preempted)</option><option value="dws">Dynamic Workload Scheduler Flex-start</option></select></div>
+          <div><div class="lbl">Spot preemption risk <b id="vPre">5% / h</b></div><input type="range" id="pre" min="0" max="25" value="5"></div>
+        </div>
+
+        <div class="card p-4 space-y-2">
+          <div class="sec-title">Inject a scenario</div>
+          <button class="btn btn-warn w-full text-left" id="evOutage">⚡ Interconnect outage (6 h)</button>
+          <button class="btn btn-warn w-full text-left" id="evStock">⛔ Spot GPU stockout in the cloud region (12 h)</button>
+          <button class="btn btn-warn w-full text-left" id="evSurge">📈 Grant-deadline surge (3× arrivals, 8 h)</button>
+          <div class="text-xs muted" id="evStatus">No active incidents.</div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="xl:col-span-9 space-y-4 min-w-0">
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpis"></div>
+
+        <!-- Topology -->
+        <div class="card p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
+            <div class="sec-title">Live topology</div>
+            <div class="flex flex-wrap gap-2 text-xs" id="legend"></div>
+          </div>
+          <div class="overflow-x-auto"><svg id="topo" viewBox="0 0 1000 545" class="w-full min-w-[760px]" role="img" aria-label="Hybrid platform topology"></svg></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4">
+            <div class="flex items-center justify-between"><div class="sec-title">Average queue wait — same jobs, two worlds</div></div>
+            <div class="flex gap-4 text-xs mt-2"><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-error)"></span>Without platform (on-prem only)</span><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-success)"></span>With hybrid platform</span></div>
+            <canvas id="chWait" class="w-full mt-2" style="height:190px"></canvas>
+          </div>
+          <div class="card p-4">
+            <div class="flex items-center justify-between"><div class="sec-title">Elastic cloud footprint &amp; spend</div></div>
+            <div class="flex gap-4 text-xs mt-2"><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-primary)"></span>Cloud VMs running</span><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-c3)"></span>Cumulative spend ($k, right axis)</span></div>
+            <canvas id="chCloud" class="w-full mt-2" style="height:190px"></canvas>
+          </div>
+        </div>
+
+        <!-- Jobs + side -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="card p-4 lg:col-span-7 min-w-0">
+            <div class="flex items-center justify-between">
+              <div class="sec-title">Cloud jobs — click a row for its lifecycle</div>
+              <div class="text-xs muted" id="cloudCount"></div>
+            </div>
+            <div class="overflow-x-auto scroll mt-2" style="max-height:300px">
+              <table class="t"><thead><tr><th>Job</th><th>Workload</th><th>Lifecycle step</th><th>Progress</th><th class="text-right">Cost</th></tr></thead><tbody id="cloudRows"></tbody></table>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-4 min-w-0">
+            <div class="card p-4">
+              <div class="sec-title">Governance &amp; FinOps — department burst budgets (this week)</div>
+              <div class="space-y-2 mt-3" id="budgets"></div>
+            </div>
+            <div class="card p-4">
+              <div class="flex items-center justify-between"><div class="sec-title">Dataset registry — staged in the cloud region</div><div class="text-xs muted">7-day auto-purge</div></div>
+              <div class="mt-2 text-xs space-y-1 scroll" style="max-height:130px" id="staged"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="card p-4 lg:col-span-7 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="sec-title">Broker &amp; data event log</div>
+              <select id="logFilter" class="!w-auto text-xs"><option value="all">All events</option><option value="burst">Placement</option><option value="data">Data</option><option value="warn">Warnings</option><option value="ok">Completions</option></select>
+            </div>
+            <div class="mt-2 scroll" style="max-height:260px" id="log"></div>
+          </div>
+          <div class="card p-4 lg:col-span-5 min-w-0">
+            <div class="sec-title">On-prem queue (with platform)</div>
+            <div class="text-xs muted mt-1">Expected wait is the broker's estimate; eligible jobs above the threshold get a cloud sibling.</div>
+            <div class="overflow-x-auto scroll mt-2" style="max-height:230px">
+              <table class="t"><thead><tr><th>Job</th><th>Workload</th><th>Waited</th><th>Exp. wait</th><th>Cloud?</th></tr></thead><tbody id="queueRows"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs muted card p-3">
+          <b>About this twin.</b> Pipeline runtimes and per-batch costs come from the <i>reference workload benchmarks</i> (Stage 2 numbers; Stage 1 per-pipeline splits are illustrative and sum to the benchmark's 32.9 h). Arrival mix, background load, transfer efficiency (65% of line rate), DWS price uplift (1.6× Spot), checksum-failure rates and provisioning times are <b>assumptions for demonstration</b>, not quotes.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: REQUEST FLOW ================= -->
+  <section id="tab-flow" class="hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-4 lg:col-span-4 space-y-3">
+        <div class="sec-title">Build a job request</div>
+        <div><div class="lbl">Workload</div><select id="pe-type"></select></div>
+        <div><div class="lbl">Data classification</div>
+          <select id="pe-class">
+            <option value="deid">De-identified research data</option>
+            <option value="phi">Research with patient data (PHI)</option>
+            <option value="clinical">Clinically reported assay</option>
+          </select></div>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="pe-baa" checked> Service perimeter + healthcare agreement (BAA) in place</label>
+        <div><div class="lbl">Expected wait on-prem <b id="pe-wait-v">10 h</b></div><input type="range" id="pe-wait" min="0" max="72" value="10"></div>
+        <div><div class="lbl">Burst threshold <b id="pe-thr-v">4 h</b></div><input type="range" id="pe-thr" min="0" max="24" value="4"></div>
+        <div><div class="lbl">Department budget remaining <b id="pe-quota-v">$2,000</b></div><input type="range" id="pe-quota" min="0" max="5000" step="50" value="2000"></div>
+        <div><div class="lbl">Interconnect</div><select id="pe-link"><option value="up">Up</option><option value="down">Down</option></select></div>
+        <div><div class="lbl">GPU capacity in the cloud region</div><select id="pe-cap"><option value="spot">Spot available</option><option value="stock">Spot stockout</option><option value="dws">DWS Flex-start</option></select></div>
+        <div><div class="lbl">Software stage</div><select id="pe-stage"><option value="s1">Stage 1 — unchanged containers</option><option value="s2">Stage 2 — GPU engines</option></select></div>
+      </div>
+      <div class="lg:col-span-8 space-y-4 min-w-0">
+        <div class="card p-4">
+          <div class="sec-title mb-3">Decision path — Slurm submit filter + federation</div>
+          <div id="pe-steps" class="space-y-2"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-4" id="pe-result"></div>
+          <div class="card p-4">
+            <div class="sec-title mb-2">What the researcher types (unchanged)</div>
+            <pre id="pe-cmd"></pre>
+            <div class="sec-title mt-3 mb-2">What the policy layer does</div>
+            <pre id="pe-lua"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: DATA LIFECYCLE ================= -->
+  <section id="tab-life" class="hidden space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-4 lg:col-span-3 space-y-3">
+        <div class="sec-title">Inject conditions</div>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-phi" class="mt-1"> Patient data <i>without</i> BAA/perimeter</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-staged" class="mt-1"> Dataset already staged &amp; unchanged</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-change" class="mt-1"> Source files modified mid-transfer</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-mismatch" class="mt-1"> Checksum mismatch after transfer</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-preempt" class="mt-1"> Spot VM preempted during compute</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-jobfail" class="mt-1"> Job fails (code / input error)</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-dest" class="mt-1"> Destination validation fails</label>
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="lc-nores" class="mt-1"> Declared "no results to return"</label>
+        <button class="btn btn-primary w-full" id="lc-run">▶ Run lifecycle</button>
+        <div class="text-xs muted">Implemented as chained Slurm jobs — each step starts only when the previous one succeeds.</div>
+        <pre>jid1=$(sbatch --parsable stage_in.sh)
+jid2=$(sbatch --parsable \
+  --dependency=afterok:$jid1 job.sh)
+sbatch --dependency=afterok:$jid2 \
+  stage_out.sh</pre>
+      </div>
+      <div class="lg:col-span-9 space-y-4 min-w-0">
+        <div class="card p-4">
+          <div class="sec-title mb-3">Nine-step lifecycle with failure paths</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="lc-steps"></div>
+        </div>
+        <div class="card p-4">
+          <div class="sec-title mb-2">Run log</div>
+          <div id="lc-log" class="scroll" style="max-height:260px"><div class="text-sm muted">Choose conditions and press Run.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: PIPELINES ================= -->
+  <section id="tab-pipes" class="hidden space-y-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="pp-kpis"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-4 lg:col-span-7 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="sec-title">Wall time per run (log scale) — click a pipeline</div>
+          <div class="flex gap-3 text-xs"><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-error)"></span>On-prem today</span><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-c3)"></span>Stage 1 (est.)</span><span class="flex items-center gap-1"><span class="dot" style="background:var(--t-success)"></span>Stage 2</span></div>
+        </div>
+        <div id="pp-bars" class="mt-4 space-y-4"></div>
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><div class="lbl">Runs of each pipeline per month <b id="pp-runs-v">4</b></div><input type="range" id="pp-runs" min="1" max="20" value="4"></div>
+          <div><div class="lbl">Pricing</div><select id="pp-price"><option value="spot">Spot</option><option value="cud">3-year committed use</option></select></div>
+        </div>
+      </div>
+      <div class="card p-4 lg:col-span-5" id="pp-detail"></div>
+    </div>
+    <div class="text-xs muted">Source: reference workload benchmarks. Pricing is unofficial, non-binding list/Spot/CUD in the cloud region before negotiated or programme discounts. Stage 1 per-pipeline times are illustrative splits of the benchmark's 32.9 h aggregate.</div>
+  </section>
+
+  <!-- ================= TAB 5: ARCHITECTURE ================= -->
+  <section id="tab-arch" class="hidden space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="card p-4 lg:col-span-8 space-y-3 min-w-0">
+        <div class="sec-title">Target architecture — click any component</div>
+        <div class="arch !cursor-default text-center text-sm">👩‍🔬 Researchers — <b>sbatch</b> / <b>Open OnDemand</b> (no change)</div>
+        <div class="rounded-xl border p-3" style="border-color:var(--t-border)">
+          <div class="text-xs muted mb-2">Unified compute-as-a-service control plane</div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="arch-cp"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl border p-3" style="border-color:var(--t-border)">
+            <div class="text-xs muted mb-2">On-prem data centre (autonomous)</div>
+            <div class="grid grid-cols-1 gap-2" id="arch-onp"></div>
+          </div>
+          <div class="rounded-xl border p-3" style="border-color:var(--t-border)">
+            <div class="text-xs muted mb-2">Google Cloud region · inside service perimeter</div>
+            <div class="grid grid-cols-2 gap-2" id="arch-gcp"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="arch-x"></div>
+      </div>
+      <div class="card p-4 lg:col-span-4" id="arch-detail"></div>
+    </div>
+
+    <div class="card p-4">
+      <div class="sec-title mb-3">Phased rollout — click a phase</div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-2" id="phases"></div>
+      <div class="mt-3" id="phase-detail"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="card p-4">
+        <div class="sec-title mb-2">Guardrails</div>
+        <table class="t"><thead><tr><th>Fixed by the platform</th><th>Configurable within guardrails</th></tr></thead>
+          <tbody>
+            <tr><td>VPC Service Controls perimeter</td><td>Storage size</td></tr>
+            <tr><td>Customer-managed encryption keys (CMEK)</td><td>Retention (up to a maximum)</td></tr>
+            <tr><td>Access rules &amp; identity mapping</td><td>Performance tier</td></tr>
+            <tr><td>Audit logging</td><td>CPU / GPU template from the catalog</td></tr>
+            <tr><td>Region (cloud region)</td><td>Output destination (required)</td></tr>
+            <tr><td>BAA coverage for patient data</td><td></td></tr>
+          </tbody></table>
+      </div>
+      <div class="card p-4">
+        <div class="sec-title mb-2">Open decisions</div>
+        <table class="t"><thead><tr><th>Decision</th><th>Owner</th><th>By</th></tr></thead>
+          <tbody>
+            <tr><td>Broker: Slurm federation vs. cloud partition on-prem</td><td>HPC team + Google</td><td>End Phase 1</td></tr>
+            <tr><td>Storage: Managed Lustre vs. cloud deployment of the on-prem PFS</td><td>HPC team</td><td>End Phase 1</td></tr>
+            <tr><td>Burst threshold &amp; department budgets</td><td>Research leadership + finance</td><td>Phase 4</td></tr>
+            <tr><td>Data classification owner &amp; rules</td><td>InfoSec / compliance</td><td>Phase 1</td></tr>
+            <tr><td>GPU capacity model (DWS / reservations / Spot)</td><td>Google account team</td><td>Phase 1</td></tr>
+            <tr><td>Operating model &amp; partner</td><td>Leadership</td><td>Before Phase 2</td></tr>
+          </tbody></table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Job modal -->
+<div id="modal" class="fixed inset-0 hidden items-center justify-center p-4 z-50" style="background:color-mix(in srgb,#000 55%,transparent)">
+  <div class="card p-5 w-full max-w-3xl max-h-[90vh] overflow-y-auto" id="modalBody"></div>
+</div>
+
+<script>
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const fmtH=m=>{ if(m<1) return '<1m'; if(m<60) return Math.round(m)+'m'; const h=m/60; return h<48? h.toFixed(1)+'h' : (h/24).toFixed(1)+'d'; };
+const fmt$=v=> v>=10000? '$'+(v/1000).toFixed(0)+'k' : v>=1000? '$'+(v/1000).toFixed(1)+'k' : '$'+(v<10? v.toFixed(2): v.toFixed(0));
+const fmtClock=t=>{ const d=Math.floor(t/1440)+1, m=Math.floor(t%1440); return `D${d} ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; };
+const cssv=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function poisson(l,r){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=r();}while(p>L); return k-1; }
+
+/* =====================================================================
+   Model constants (from brief + stated assumptions)
+   ===================================================================== */
+const CAP_G=708, CAP_C=15750;
+const VM={
+  c4d:{name:'C4D · AMD Turin (CPU)',short:'c4d-standard-96',rate:2.50,max:32},
+  g2:{name:'G2 · 4× L4',short:'g2-standard-48',rate:2.28,max:16},
+  g4:{name:'G4 · 8× RTX PRO 6000',short:'g4-standard-384',rate:14.5,max:8},
+  a3u:{name:'A3 Ultra · 8× H200',short:'a3-ultragpu-8g',rate:45.7,max:8},
+};
+const DEPTS={onc:'Computational Oncology',cg:'Clinical Genomics',epi:'Epigenetics',chem:'Chemical Biology'};
+// s1/s2: [cloud hours, [[vmType,count],...]]
+const T={
+  cpu:  {name:'Research CPU batch',short:'CPU',col:'--t-c6',dept:'onc',g:0,c:128,run:180,s1:[3,[['c4d',2]]],s2:[3,[['c4d',2]]],ds:['proj',25,0.2,1.5],out:0.1,elig:true,w:30},
+  gpu:  {name:'GPU research (ML / inference)',short:'GPU',col:'--t-c1',dept:'onc',g:8,c:64,run:360,s1:[6,[['g4',1]]],s2:[6,[['g4',1]]],ds:['ml-data',12,0.5,3],out:0.05,elig:true,w:20},
+  clin: {name:'Clinical assay (reportable)',short:'CLIN',col:'--t-muted',dept:'cg',g:0,c:96,run:240,ds:['clin',0,0.1,0.3],out:0.1,elig:false,why:'Clinically reported — stays on-prem pending regulatory approval',w:15},
+  ood:  {name:'Interactive session (Open OnDemand)',short:'OOD',col:'--t-muted',dept:'onc',g:1,c:8,run:60,ds:['ood',0,0.01,0.05],out:0,elig:false,why:'Interactive session — stays on-prem',w:15},
+  wgs: {name:'Tumor WGS',short:'WGS',col:'--t-c2',dept:'cg',g:0,c:64,run:1440,s1:[3.5,[['c4d',8]]],s2:[50/60,[['g2',1]]],ds:['WGS-sample',0,0.15,0.3],out:0.05,elig:true,clinFrac:0.3,w:6,flag:true},
+  exome:{name:'Exome cohort (Nextflow)',short:'EXOME',col:'--t-c2',dept:'cg',g:0,c:384,run:540,s1:[1,[['c4d',8]]],s2:[0.5,[['g2',4],['c4d',8]]],ds:['EXOME-cohort',4,10,12],out:0.02,elig:true,batch:true,w:5,flag:true},
+  ont:{name:'Nanopore methylation',short:'ONT',col:'--t-c3',dept:'epi',g:1,c:8,run:1200,s1:[2.4,[['g2',4]]],s2:[0.75,[['a3u',1]]],ds:['ONT-run',6,8,10],out:0.01,elig:true,w:4,flag:true},
+  bind: {name:'Toxicity binder design',short:'BIND',col:'--t-c4',dept:'chem',g:10,c:80,run:6000,s1:[8,[['a3u',2]]],s2:[4.5,[['a3u',8]]],ds:['TOX-target',3,0.03,0.08],out:0.05,elig:true,w:1.5,flag:true},
+  fep:  {name:'Free energy (OpenFE)',short:'FEP',col:'--t-c5',dept:'chem',g:1,c:8,run:14400,s1:[18,[['g4',2]]],s2:[3.5,[['g4',4]]],ds:['FEP-series',4,0.01,0.03],out:0.05,elig:true,w:1.5,flag:true},
+};
+const STEPS=['Eligibility','Register & pin','Landing zone','Input transfer','Integrity check','Compute','Output transfer','Dest. validation','Cleanup'];
+const SPEEDS=[[15,'15 min / sec'],[60,'1 h / sec'],[180,'3 h / sec'],[360,'6 h / sec'],[720,'12 h / sec']];
+
+/* =====================================================================
+   Parameters & state
+   ===================================================================== */
+const P={speed:60,rate:4,load:92,thr:4,bud:5000,bw:100,cap:'spot',pre:5,bursting:true,stage:'s1'};
+let S, H, B, rng, JID, running=true;
+
+class Sim{
+  constructor(h){ this.h=h; this.queue=[]; this.run=[]; this.cloud=[]; this.hist=[]; this.usedG=0; this.usedC=0;
+    this.waits=[]; this.waitSum=0; this.started=0; this.done=0; this.burst=0; this.cloudDone=0;
+    this.vms={c4d:0,g2:0,g4:0,a3u:0}; this.typeG={}; this.typeC={}; }
+  submit(j){ const tp=T[j.k]; j.g=tp.g; j.c=tp.c; j.dur=tp.run*j.f; j.state='queued'; j.notes={}; this.queue.push(j); }
+}
+
+function reset(){
+  rng=mulberry32(20261202); JID=0;
+  S={t:0,outageUntil:-1,stockUntil:-1,surgeUntil:-1,staged:{},dsSize:{},lz:{},deptSpend:{},committed:{},spend:0,ts:[],lastSample:-30,log:[],tokens:[],audit:1000,week:0,pulse:{}};
+  for(const d in DEPTS){S.deptSpend[d]=0;S.committed[d]=0;}
+  H=new Sim(true); B=new Sim(false);
+  log('info','Platform online. On-prem cluster at baseline load; cloud pool scaled to zero.');
+  renderAll(true);
+}
+
+/* =====================================================================
+   Capacity model
+   ===================================================================== */
+const bgFrac=t=>Math.min(0.99, P.load/100 + 0.025*Math.sin(2*Math.PI*t/1440) + 0.012*Math.sin(2*Math.PI*t/311+1));
+const capG=()=>Math.floor(CAP_G*(1-bgFrac(S.t)));
+const capC=()=>Math.floor(CAP_C*(1-Math.max(0,bgFrac(S.t)-0.03)));
+const linkUp=()=>S.t>=S.outageUntil;
+const stockout=()=>S.t<S.stockUntil;
+const vmRate=vms=>vms.reduce((a,[v,n])=>a+VM[v].rate*n,0)*(P.cap==='dws'?1.6:1);
+const needsGPU=vms=>vms.some(([v])=>v!=='c4d');
+
+/* =====================================================================
+   Logging & animation hooks
+   ===================================================================== */
+function log(cls,msg,id){ S.log.unshift({t:S.t,cls,msg,id}); if(S.log.length>300) S.log.length=300; }
+function note(j,key,cls,msg){ if(j.notes[key]) return; j.notes[key]=1; log(cls,msg,j.id); }
+function token(k,dest){ if(S.tokens.length>40) return; const end=dest==='cloud'?[805,190]:[160,190]; S.tokens.push({col:T[k].col,p:0,pts:[[500,32],[580,156],end]}); S.pulse.broker=performance.now(); }
+
+/* =====================================================================
+   Simulation step
+   ===================================================================== */
+function newJob(){
+  let tot=0; for(const k in T) tot+=T[k].w; let x=rng()*tot, k='cpu';
+  for(const kk in T){ x-=T[kk].w; if(x<=0){k=kk;break;} }
+  const tp=T[k], f=0.85+rng()*0.3;
+  const clinical=!tp.elig || (tp.clinFrac && rng()<tp.clinFrac);
+  const [pre,pool,lo,hi]=tp.ds; JID++;
+  const ds=pool? `${pre}-${1+Math.floor(rng()*pool)}` : `${pre}-${1000+JID}`;
+  if(!S.dsSize[ds]) S.dsSize[ds]=+(lo+rng()*(hi-lo)).toFixed(2);
+  const spec={id:JID,k,f,submit:S.t,ds,size:S.dsSize[ds],eligible:tp.elig&&!clinical,
+    why:!tp.elig? tp.why : clinical? 'Clinically reported sample — stays on-prem pending regulatory approval':''};
+  H.submit({...spec}); B.submit({...spec});
+  if(tp.flag && H===H) log('info',`#${JID} ${tp.short} submitted by ${DEPTS[tp.dept]} (${spec.size} TB input${spec.eligible?'':' · on-prem only'})`,JID);
+}
+
+function recordWait(sim,w){ sim.waits.push([S.t,w]); sim.waitSum+=w; sim.started++; }
+
+function startOnPrem(sim,j){
+  j.state='onprem'; j.start=S.t; j.end=S.t+j.dur; sim.usedG+=j.g; sim.usedC+=j.c;
+  sim.typeG[j.k]=(sim.typeG[j.k]||0)+j.g; sim.typeC[j.k]=(sim.typeC[j.k]||0)+j.c;
+  sim.run.push(j); recordWait(sim,S.t-j.submit);
+  if(sim.h){ token(j.k,'onprem'); if(T[j.k].flag||S.t-j.submit>60) log('burst',`#${j.id} ${T[j.k].short} placed on-prem${S.t-j.submit>1?' after waiting '+fmtH(S.t-j.submit):' immediately'}`,j.id); }
+}
+
+function completeOnPrem(sim){
+  for(let i=sim.run.length-1;i>=0;i--){ const j=sim.run[i];
+    if(S.t>=j.end){ sim.run.splice(i,1); sim.usedG-=j.g; sim.usedC-=j.c; sim.typeG[j.k]-=j.g; sim.typeC[j.k]-=j.c; sim.done++;
+      if(sim.h&&T[j.k].flag) log('ok',`#${j.id} ${T[j.k].short} finished on-prem (${fmtH(S.t-j.submit)} submit→result)`,j.id); }
+  }
+}
+
+function scheduleOnPrem(sim){
+  let fG=capG()-sim.usedG, fC=capC()-sim.usedC, rG=0, rC=0, blocked=false;
+  for(let i=0;i<sim.queue.length;i++){ const j=sim.queue[i];
+    if(j.g<=fG-rG && j.c<=fC-rC){ sim.queue.splice(i,1); i--; startOnPrem(sim,j); fG-=j.g; fC-=j.c; }
+    else if(!blocked){ blocked=true; rG=j.g; rC=j.c; }  // backfill reservation for the head job
+  }
+}
+
+function estimateWaits(sim){
+  let cumG=0,cumC=0; const cg=Math.max(1,capG()*0.9), cc=Math.max(1,capC()*0.9);
+  for(const j of sim.queue){ j.est=(j.g>0? cumG/cg : cumC/cc)+15; cumG+=j.g*j.dur; cumC+=j.c*j.dur; }
+}
+
+function cloudCfg(j){ const c=T[j.k][P.stage]; return {min:c[0]*60*j.f, vms:c[1], stage:P.stage}; }
+
+function tryBurst(sim){
+  estimateWaits(sim);
+  if(!P.bursting) return;
+  for(let i=0;i<sim.queue.length;i++){ const j=sim.queue[i];
+    if(!j.eligible) continue;
+    const exp=Math.max(j.est, S.t-j.submit);
+    if(exp < P.thr*60) continue;
+    const tp=T[j.k], cfg=cloudCfg(j), est=vmRate(cfg.vms)*cfg.min/60;
+    if(!linkUp()){ note(j,'link','warn',`#${j.id} ${tp.short} burst held — Interconnect down; job stays queued on-prem`); continue; }
+    if(P.cap==='spot' && stockout() && needsGPU(cfg.vms)){ note(j,'stock','warn',`#${j.id} ${tp.short} not burst — Spot GPU stockout in the cloud region (DWS would still get capacity)`); continue; }
+    const used=S.deptSpend[tp.dept]+S.committed[tp.dept];
+    if(used+est>P.bud){ note(j,'bud','warn',`#${j.id} ${tp.short} not burst — ${DEPTS[tp.dept]} weekly budget would be exceeded (${fmt$(used)} + ${fmt$(est)} > ${fmt$(P.bud)})`); continue; }
+    // burst
+    sim.queue.splice(i,1); i--;
+    j.state='cloud'; j.cfg=cfg; j.estCost=est; j.cost=0; j.stage=0; j.tl=[[0,S.t,'']]; j.burstAt=S.t; j.preempts=0; j.runDone=null; j.sub=null;
+    S.committed[tp.dept]+=est; sim.cloud.push(j); sim.burst++; token(j.k,'cloud');
+    log('burst',`#${j.id} ${tp.short} → Google Cloud: expected on-prem wait ${fmtH(exp)} ≥ ${P.thr}h · ${cfg.vms.map(([v,n])=>n+'× '+VM[v].short).join(' + ')} · est ${fmt$(est)}`,j.id);
+  }
+}
+
+function setStage(j,s,note){ j.stage=s; j.tl.push([s,S.t,note||'']); }
+function allocVMs(sim,j,sign){ for(const [v,n] of j.cfg.vms) sim.vms[v]+=n*sign; }
+function headroom(sim,j){ return j.cfg.vms.every(([v,n])=>sim.vms[v]+n<=VM[v].max); }
+
+function advanceCloud(sim,d){
+  const up=linkUp();
+  const xfers=sim.cloud.filter(j=>j.stage===3||j.stage===6).length;
+  const rate=up? P.bw*0.65*60/8/1000/Math.max(1,xfers) : 0; // TB per minute per transfer
+  if(xfers&&up) S.pulse.data=performance.now();
+  for(const j of [...sim.cloud]){
+    const tp=T[j.k];
+    switch(j.stage){
+      case 0: setStage(j,1,`dataset ${j.ds} classified eligible`); j.rem=2; break;
+      case 1: j.rem-=d; if(j.rem<=0){ const first=!S.lz[tp.dept]; setStage(j,2, first?'provisioning landing zone':'landing zone exists'); j.rem=first?3:0.5;
+                if(first){ S.lz[tp.dept]=1; log('data',`Landing zone created for ${DEPTS[tp.dept]} — regional bucket, CMEK, VPC-SC, audit on`,j.id);} } break;
+      case 2: j.rem-=d; if(j.rem<=0){ const st=S.staged[j.ds];
+                if(st && Math.random()>0.1){ st.last=S.t; j.skipped=true; setStage(j,4,'input already staged & unchanged — transfer skipped'); j.rem=0.5;
+                  log('data',`#${j.id} ${j.ds} already staged & unchanged → input transfer skipped`,j.id); }
+                else { j.xfer=st? j.size*0.1 : j.size; j.xferTot=j.xfer; setStage(j,3, st? 'source changed — incremental sync':'full transfer');
+                  log('data',`#${j.id} ${st?'incremental sync of':'staging'} ${j.ds} (${(j.xfer).toFixed(2)} TB) via Storage Transfer Service`,j.id); } } break;
+      case 3: if(!up){ note(j,'xfer-link','warn',`#${j.id} transfer paused — Interconnect down (on-prem unaffected)`); break; }
+              j.xfer-=rate*d; if(j.xfer<=0){ S.staged[j.ds]={size:j.size,last:S.t,since:S.t}; setStage(j,4,'checksums vs pinned source'); j.rem=1+j.size*0.15; } break;
+      case 4: j.rem-=d; if(j.rem<=0){
+                if(!j.skipped && Math.random()<0.03){ j.xfer=j.size*0.05; j.xferTot=j.xfer; setStage(j,3,'checksum mismatch — re-transferring failed files'); log('warn',`#${j.id} checksum mismatch → re-transferring failed files; compute blocked`,j.id); }
+                else { setStage(j,5,'waiting for nodes'); j.sub='wait'; } } break;
+      case 5:
+        if(j.sub==='wait'){
+          if(P.cap==='spot' && stockout() && needsGPU(j.cfg.vms)){ note(j,'st5','warn',`#${j.id} waiting — Spot GPU stockout`); break; }
+          if(!headroom(sim,j)){ note(j,'hr','warn',`#${j.id} waiting for MaxNodes headroom (hard node ceiling)`); break; }
+          allocVMs(sim,j,1); j.sub='prov'; j.rem=P.cap==='spot'? 4+Math.random()*6 : 15+Math.random()*45;
+        } else if(j.sub==='prov'){ j.rem-=d; if(j.rem<=0){ j.sub='run'; if(j.runDone===null){ j.runDone=0; recordWait(sim,S.t-j.submit);} j.tl.push([5,S.t,'nodes up — job running']);
+                log('burst',`#${j.id} ${tp.short} running on ${j.cfg.vms.map(([v,n])=>n+'× '+VM[v].short).join(' + ')}${tp.batch?' (Nextflow → Cloud Batch)':''}`,j.id); } }
+        else { j.runDone+=d; const r=vmRate(j.cfg.vms); j.cost+=r*d/60; S.spend+=r*d/60;
+          if(P.cap==='spot' && Math.random()<1-Math.exp(-(P.pre/100)*d/60)){ const lost=j.runDone%60; j.runDone-=lost; allocVMs(sim,j,-1); j.sub='wait'; j.preempts++;
+            j.tl.push([5,S.t,`Spot preemption — requeued, lost ${fmtH(lost)}`]); log('warn',`#${j.id} ${tp.short} Spot VM preempted → auto-requeue, lost ${fmtH(lost)} since checkpoint; staged input kept`,j.id); break; }
+          if(j.runDone>=j.cfg.min){ allocVMs(sim,j,-1);
+            if(tp.out>0){ j.xfer=Math.max(0.001,j.size*tp.out); j.xferTot=j.xfer; setStage(j,6,'returning results to the PFS'); }
+            else { setStage(j,6,'no results to return (declared)'); setStage(j,7,'skipped'); j.rem=0.2; } } }
+        break;
+      case 6: if(!up){ note(j,'out-link','warn',`#${j.id} output return paused — Interconnect down; results kept in cloud`); break; }
+              j.xfer-=rate*d; if(j.xfer<=0){ setStage(j,7,'checksums at destination'); j.rem=1; } break;
+      case 7: j.rem-=d; if(j.rem<=0){
+                if(tp.out>0 && Math.random()<0.03){ j.xfer=Math.max(0.001,j.size*tp.out*0.2); j.xferTot=j.xfer; setStage(j,6,'destination mismatch — cleanup blocked, re-sending'); log('warn',`#${j.id} destination validation failed → cleanup BLOCKED, re-sending output`,j.id); }
+                else { setStage(j,8,'purging scratch, recording cost & audit'); j.rem=1; } } break;
+      case 8: j.rem-=d; if(j.rem<=0){
+                sim.cloud.splice(sim.cloud.indexOf(j),1); sim.cloudDone++; sim.done++; j.state='done'; j.doneAt=S.t;
+                S.committed[tp.dept]-=j.estCost; S.deptSpend[tp.dept]+=j.cost; S.audit++; j.audit='A-'+S.audit;
+                j.tl.push([9,S.t,`cost ${fmt$(j.cost)} · audit ${j.audit}`]); sim.hist.unshift(j); if(sim.hist.length>60) sim.hist.length=60;
+                S.pulse.finops=performance.now();
+                log('ok',`#${j.id} ${tp.short} complete in cloud (${fmtH(S.t-j.submit)} submit→result) · cleanup done · ${fmt$(j.cost)} · audit ${j.audit}`,j.id); } break;
+    }
+  }
+}
+
+function purgeStaged(){
+  for(const id in S.staged){ if(S.t-S.staged[id].last>7*1440){ log('data',`Auto-purge: ${id} (${S.staged[id].size} TB) unused for 7 days — deleted from landing zone`); delete S.staged[id]; } }
+}
+
+function step(d){
+  S.t+=d;
+  const lam=P.rate/60*d*(S.t<S.surgeUntil?3:1);
+  const n=poisson(lam,rng); for(let i=0;i<n;i++) newJob();
+  for(const sim of [H,B]){ completeOnPrem(sim); scheduleOnPrem(sim); if(sim.h){ tryBurst(sim); advanceCloud(sim,d);} else estimateWaits(sim); }
+  purgeStaged();
+  const wk=Math.floor(S.t/10080); if(wk!==S.week){ S.week=wk; for(const k in DEPTS) S.deptSpend[k]=0; log('info',`New budget week — department burst budgets reset`); }
+  if(S.t-S.lastSample>=30){ S.lastSample=S.t; sample(); }
+}
+
+function avgWait(sim){
+  const cut=S.t-1440; let s=0,n=0;
+  for(const [t,w] of sim.waits){ if(t>=cut){s+=w;n++;} }
+  for(const j of sim.queue){ s+=S.t-j.submit; n++; }
+  if(sim.waits.length>2000) sim.waits=sim.waits.filter(x=>x[0]>=cut);
+  return n? s/n : 0;
+}
+const totalWait=sim=>(sim.waitSum+sim.queue.reduce((a,j)=>a+(S.t-j.submit),0))/60;
+const cloudVMs=()=>Object.values(H.vms).reduce((a,b)=>a+b,0);
+
+function sample(){
+  S.ts.push({t:S.t,hw:avgWait(H)/60,bw:avgWait(B)/60,vms:cloudVMs(),sp:S.spend/1000});
+  if(S.ts.length>7*48) S.ts.shift();
+}
+
+/* =====================================================================
+   Topology SVG
+   ===================================================================== */
+function buildTopo(){
+  let s='';
+  // Researchers
+  s+=`<rect x="372" y="6" width="256" height="48" rx="10" class="box" style="stroke:var(--t-primary)"/>
+      <text x="500" y="26" text-anchor="middle" class="h">Researchers</text>
+      <text x="500" y="44" text-anchor="middle" class="m">sbatch · Open OnDemand (no change)</text>`;
+  // frames
+  s+=`<rect x="8" y="76" width="306" height="388" rx="12" class="frame"/>
+      <text x="22" y="98" class="h">On-prem data centre</text><text x="300" y="98" text-anchor="end" class="m">autonomous</text>
+      <rect x="330" y="76" width="340" height="262" rx="12" class="frame"/>
+      <text x="344" y="98" class="h">Control plane</text><text x="656" y="98" text-anchor="end" class="m">compute-as-a-service</text>
+      <rect x="686" y="76" width="306" height="388" rx="12" class="frame" id="gcpFrame"/>
+      <text x="700" y="98" class="h">Google Cloud region</text><text x="978" y="98" text-anchor="end" class="m">VPC-SC perimeter</text>`;
+  // control plane boxes
+  const cp=[['catalog','Service catalog',344,108],['broker','Resource broker',508,108],['data','Data orchestration',344,222],['finops','Governance & FinOps',508,222]];
+  for(const [id,label,x,y] of cp){
+    s+=`<rect id="cp-${id}" x="${x}" y="${y}" width="148" height="104" rx="9" class="box"/>
+        <text x="${x+10}" y="${y+20}" class="h">${label}</text>
+        <text id="cpt-${id}-1" x="${x+10}" y="${y+42}" class="m"></text>
+        <text id="cpt-${id}-2" x="${x+10}" y="${y+60}" class="m"></text>
+        <text id="cpt-${id}-3" x="${x+10}" y="${y+78}" class="m"></text>
+        <text id="cpt-${id}-4" x="${x+10}" y="${y+96}" class="m"></text>`;
+  }
+  // flows
+  s+=`<path d="M500 54 L580 108" stroke="var(--t-border)" stroke-width="2" fill="none"/>
+      <path d="M508 160 L314 160" stroke="var(--t-border)" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+      <path d="M656 160 L686 160" stroke="var(--t-border)" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+      <path d="M418 326 L418 412" stroke="var(--t-border)" stroke-width="1.5" fill="none" stroke-dasharray="3 4"/>`;
+  // on-prem
+  s+=`<text x="22" y="122">On-prem Slurm · 708 GPUs</text><text id="gpuPct" x="300" y="122" text-anchor="end" class="m"></text>`;
+  for(let i=0;i<60;i++){ const c=i%12,r=Math.floor(i/12); s+=`<rect id="gc${i}" x="${22+c*23.5}" y="${130+r*23}" width="20" height="20" rx="3" class="cell-free"/>`; }
+  s+=`<text x="22" y="264">CPU · 15,750 cores</text><text id="cpuPct" x="300" y="264" text-anchor="end" class="m"></text>
+      <rect x="22" y="272" width="278" height="14" rx="4" class="cell-free"/><g id="cpuBar"></g>
+      <text x="22" y="312">Queue</text><text id="qTxt" x="300" y="312" text-anchor="end" class="m"></text><g id="qSq"></g>
+      <rect x="22" y="398" width="278" height="52" rx="9" class="box"/>
+      <text x="34" y="420">Parallel file system · PB-scale</text><text x="34" y="438" class="m">archive stays on-prem</text>`;
+  // GCP node groups
+  s+=`<text x="700" y="122">Cluster Toolkit Slurm (scale to zero)</text>`;
+  const vk=Object.keys(VM);
+  vk.forEach((v,i)=>{ const y=134+i*38;
+    s+=`<text x="700" y="${y+10}" class="m">${VM[v].name}</text><text id="vmc-${v}" x="978" y="${y+10}" text-anchor="end"></text>`;
+    for(let q=0;q<16;q++) s+=`<rect id="vm-${v}-${q}" x="${700+q*17.4}" y="${y+16}" width="14" height="12" rx="2" class="cell-free"/>`;
+  });
+  s+=`<rect x="700" y="290" width="134" height="40" rx="8" class="box"/><text x="710" y="307">Managed Lustre</text><text x="710" y="323" class="m">shared scratch</text>
+      <rect x="844" y="290" width="134" height="40" rx="8" class="box"/><text x="854" y="307">Hyperdisk ML</text><text x="854" y="323" class="m">refs · AF3 weights</text>
+      <rect x="700" y="340" width="278" height="44" rx="8" class="box" id="batchBox"/><text x="710" y="358">Cloud Batch · Nextflow only</text><text id="batchTxt" x="710" y="375" class="m"></text>
+      <rect x="700" y="398" width="278" height="52" rx="9" class="box"/>
+      <text x="712" y="420">Cloud Storage landing zone</text><text id="lzTxt" x="712" y="438" class="m"></text>`;
+  // Interconnect
+  s+=`<line id="icLine" x1="300" y1="424" x2="700" y2="424" stroke="var(--t-primary)" stroke-width="3"/>
+      <text x="500" y="412" text-anchor="middle" class="m">Cloud Interconnect · Storage Transfer Service</text>
+      <text id="icTxt" x="500" y="446" text-anchor="middle"></text><g id="parts"></g>`;
+  // Observability strip
+  s+=`<rect x="8" y="476" width="984" height="62" rx="12" class="frame"/>
+      <text x="22" y="498" class="h">Shared observability &amp; identity</text>
+      <text id="obs1" x="22" y="520" class="m"></text>
+      <text x="978" y="498" text-anchor="end" class="m">matching user/group IDs · OS Login</text>
+      <text id="obs2" x="978" y="520" text-anchor="end" class="m"></text>`;
+  s+=`<g id="tok"></g>`;
+  $('#topo').innerHTML=s;
+  // legend
+  const seen={}; let lg='';
+  for(const k in T){ const tp=T[k]; const key=tp.col+tp.short; if(seen[key]) continue; seen[key]=1;
+    lg+=`<span class="flex items-center gap-1"><span class="dot" style="background:var(${tp.col})"></span>${tp.short}</span>`; }
+  lg+=`<span class="flex items-center gap-1"><span class="dot" style="background:color-mix(in srgb,var(--t-muted) 45%,transparent)"></span>Other on-prem users</span>`;
+  $('#legend').innerHTML=lg;
+}
+
+function updateTopo(){
+  // GPU grid
+  const bgG=Math.round(CAP_G*bgFrac(S.t)); const per=CAP_G/60; let cells=[];
+  const nBg=Math.round(bgG/per); for(let i=0;i<nBg;i++) cells.push('color-mix(in srgb,var(--t-muted) 45%,transparent)');
+  for(const k in T){ const g=H.typeG[k]||0; const n=Math.round(g/per); for(let i=0;i<n;i++) cells.push(`var(${T[k].col})`); }
+  for(let i=0;i<60;i++){ const el=$('#gc'+i); if(i<cells.length){ el.setAttribute('style',`fill:${cells[i]};stroke:none`);} else el.setAttribute('style',''); el.setAttribute('class', i<cells.length?'':'cell-free'); }
+  const gUsed=Math.min(CAP_G,bgG+H.usedG); $('#gpuPct').textContent=`${(gUsed/CAP_G*100).toFixed(0)}% busy`;
+  // CPU bar
+  const bgC=CAP_C*Math.max(0,bgFrac(S.t)-0.03); let x=22, cb=`<rect x="22" y="272" width="${278*bgC/CAP_C}" height="14" rx="4" style="fill:color-mix(in srgb,var(--t-muted) 45%,transparent)"/>`; x+=278*bgC/CAP_C;
+  for(const k in T){ const c=H.typeC[k]||0; if(!c) continue; const w=278*c/CAP_C; cb+=`<rect x="${x}" y="272" width="${w}" height="14" style="fill:var(${T[k].col})"/>`; x+=w; }
+  $('#cpuBar').innerHTML=cb; $('#cpuPct').textContent=`${(Math.min(CAP_C,bgC+H.usedC)/CAP_C*100).toFixed(0)}% busy`;
+  // Queue squares
+  const q=H.queue; let qs='';
+  q.slice(0,46).forEach((j,i)=>{ const c=i%23, r=Math.floor(i/23); qs+=`<rect x="${22+c*12.2}" y="${322+r*13}" width="10" height="10" rx="2" style="fill:var(${T[j.k].col})"/>`; });
+  $('#qSq').innerHTML=qs; $('#qTxt').textContent=q.length? `${q.length} jobs · oldest ${fmtH(S.t-Math.min(...q.map(j=>j.submit)))}`:'empty';
+  // VM rows
+  for(const v in VM){ const n=H.vms[v]; for(let i=0;i<16;i++){ const el=$(`#vm-${v}-${i}`); const on=i<Math.min(16,Math.ceil(n*16/Math.max(16,VM[v].max)));
+      el.setAttribute('class',on?'':'cell-free'); el.setAttribute('style',on?'fill:var(--t-primary);stroke:none':''); }
+    $('#vmc-'+v).textContent=n? `${n}/${VM[v].max} · ${fmt$(VM[v].rate*n*(P.cap==='dws'?1.6:1))}/h`:`0/${VM[v].max}`; }
+  const nBatch=H.cloud.filter(j=>T[j.k].batch&&j.stage===5&&j.sub==='run').length;
+  $('#batchTxt').textContent=nBatch? `${nBatch} Nextflow run(s) via Seqera`:'idle — Slurm is the default';
+  const st=Object.values(S.staged); $('#lzTxt').textContent=`${st.length} datasets · ${st.reduce((a,b)=>a+b.size,0).toFixed(1)} TB staged`;
+  // Interconnect
+  const up=linkUp(); const xf=H.cloud.filter(j=>j.stage===3||j.stage===6).length;
+  $('#icLine').setAttribute('stroke',up?'var(--t-primary)':'var(--t-error)'); $('#icLine').setAttribute('stroke-dasharray',up?'':'8 6');
+  $('#icTxt').textContent=up? `${P.bw} Gbps · ${xf} active transfer${xf===1?'':'s'}`:`OUTAGE — transfers paused · The on-prem cluster keeps running`;
+  $('#icTxt').setAttribute('style',up?'':'fill:var(--t-error)');
+  $('#gcpFrame').setAttribute('style', stockout()&&P.cap==='spot'?'stroke:var(--t-warning);stroke-width:2':'');
+  // control plane texts
+  const set=(id,t)=>{$(id).textContent=t;};
+  set('#cpt-catalog-1',`Stage: ${P.stage==='s1'?'1 · unchanged':'2 · GPU engines'}`); set('#cpt-catalog-2',`Capacity: ${P.cap==='spot'?'Spot':'DWS Flex'}`); set('#cpt-catalog-3','Templates: CPU · GPU'); set('#cpt-catalog-4','Security: fixed');
+  set('#cpt-broker-1',`Threshold: ${P.thr} h`); set('#cpt-broker-2',`Burst: ${H.burst} jobs`); set('#cpt-broker-3',`on-prem only: ${H.started-H.cloudDone-H.cloud.filter(j=>j.runDone!==null).length}`); set('#cpt-broker-4',P.bursting?'Federation: on':'Federation: off');
+  set('#cpt-data-1',`In flight: ${xf} transfers`); set('#cpt-data-2',`Staged: ${st.length} datasets`); set('#cpt-data-3',`Registry: ${Object.keys(S.dsSize).length} known`); set('#cpt-data-4',up?'Link: healthy':'Link: DOWN');
+  const wkSpend=Object.values(S.deptSpend).reduce((a,b)=>a+b,0)+Object.values(S.committed).reduce((a,b)=>a+b,0);
+  set('#cpt-finops-1',`Week: ${fmt$(wkSpend)}`); set('#cpt-finops-2',`Total: ${fmt$(S.spend)}`); set('#cpt-finops-3',`Audit entries: ${S.audit-1000}`); set('#cpt-finops-4','Budgets + kill-switch');
+  $('#obs1').textContent=`Slurm queue ${H.queue.length} · running on-prem ${H.run.length} · cloud ${H.cloud.length} · GPU ${(gUsed/CAP_G*100).toFixed(0)}%`;
+  $('#obs2').textContent=`cloud ${fmt$(S.spend)} spent · ${cloudVMs()} VMs`;
+}
+
+function animate(dt){
+  const now=performance.now();
+  // pulses
+  for(const [k,c] of [['broker','--t-primary'],['data','--t-c6'],['finops','--t-success']]){ const el=$('#cp-'+k); if(!el) continue; const a=now-(S.pulse[k]||0)<600;
+    el.setAttribute('style',a?`stroke:var(${c});stroke-width:2.5`:''); }
+  // tokens
+  let tk=''; S.tokens=S.tokens.filter(t=>t.p<1);
+  for(const t of S.tokens){ t.p+=dt/0.9; const seg=t.p<0.45?0:1; const lp=seg===0? t.p/0.45 : (t.p-0.45)/0.55; const a=t.pts[seg], b=t.pts[seg+1];
+    const x=a[0]+(b[0]-a[0])*Math.min(1,lp), y=a[1]+(b[1]-a[1])*Math.min(1,lp); tk+=`<circle cx="${x}" cy="${y}" r="6" style="fill:var(${t.col});stroke:var(--t-bg);stroke-width:2"/>`; }
+  $('#tok').innerHTML=tk;
+  // particles
+  let pt=''; if(linkUp()){ const ins=H.cloud.filter(j=>j.stage===3).length, outs=H.cloud.filter(j=>j.stage===6).length; const ph=now/1000;
+    const n1=Math.min(8,ins*2), n2=Math.min(6,outs*2);
+    for(let i=0;i<n1;i++){ const f=(ph*0.6+i/n1)%1; pt+=`<circle cx="${300+400*f}" cy="424" r="4" style="fill:var(--t-c6)"/>`; }
+    for(let i=0;i<n2;i++){ const f=(ph*0.6+i/n2)%1; pt+=`<circle cx="${700-400*f}" cy="424" r="4" style="fill:var(--t-c3)"/>`; } }
+  $('#parts').innerHTML=pt;
+}
+
+/* =====================================================================
+   Panels
+   ===================================================================== */
+function kpi(label,val,sub,cls){ return `<div class="card p-3 min-w-0"><div class="text-xs muted truncate">${label}</div><div class="kv ${cls||''}">${val}</div><div class="text-xs muted truncate">${sub||''}</div></div>`; }
+
+function renderPanels(){
+  $('#clock').textContent=fmtClock(S.t);
+  const hw=avgWait(H), bw=avgWait(B), saved=totalWait(B)-totalWait(H);
+  const gUsed=Math.min(CAP_G,Math.round(CAP_G*bgFrac(S.t))+H.usedG);
+  $('#kpis').innerHTML=
+    kpi('Avg wait (with platform)',fmtH(hw),`without: ${fmtH(bw)}`,'c-s')+
+    kpi('Queue length',`${H.queue.length}`,`without: ${B.queue.length}`)+
+    kpi('Jobs completed',`${H.done}`,`without: ${B.done}`)+
+    kpi('Researcher-hours saved',saved>0? Math.round(saved).toLocaleString():'0','vs on-prem only, same jobs','c-p')+
+    kpi('Cloud VMs running',`${cloudVMs()}`,`${H.burst} jobs burst · ${H.cloudDone} done`)+
+    kpi('Cloud spend',fmt$(S.spend),`On-prem GPUs ${(gUsed/CAP_G*100).toFixed(0)}% busy`,'c-w');
+
+  // incidents
+  const inc=[]; if(!linkUp()) inc.push(`Interconnect outage until ${fmtClock(S.outageUntil)}`); if(stockout()) inc.push(`Spot GPU stockout until ${fmtClock(S.stockUntil)}`); if(S.t<S.surgeUntil) inc.push(`Surge until ${fmtClock(S.surgeUntil)}`);
+  $('#evStatus').innerHTML=inc.length? inc.map(x=>`<div class="c-w">● ${x}</div>`).join(''):'No active incidents.';
+
+  // cloud table
+  const rows=[...H.cloud, ...H.hist.slice(0,15)];
+  $('#cloudCount').textContent=`${H.cloud.length} active · ${H.cloudDone} completed`;
+  $('#cloudRows').innerHTML=rows.length? rows.map(j=>{
+    const tp=T[j.k]; const done=j.state==='done';
+    let stepName=done?'Done':STEPS[j.stage], prog=done?1:j.stage/9;
+    if(!done && (j.stage===3||j.stage===6)){ stepName+=` · ${Math.max(0,(1-j.xfer/j.xferTot)*100).toFixed(0)}%`; }
+    if(!done && j.stage===5){ stepName = j.sub==='run'? `Compute · ${Math.min(100,j.runDone/j.cfg.min*100).toFixed(0)}%` : j.sub==='prov'?'Compute · booting nodes':'Compute · waiting for capacity'; prog=(5+(j.sub==='run'?j.runDone/j.cfg.min:0))/9; }
+    const col=done?'var(--t-success)':'var(--t-primary)';
+    return `<tr class="click" data-job="${j.id}" style="${done?'opacity:.6':''}"><td class="mono">#${j.id}</td><td><span class="flex items-center gap-2"><span class="dot" style="background:var(${tp.col})"></span>${tp.short}</span></td>
+      <td>${stepName}${j.preempts?` <span class="c-w">↻${j.preempts}</span>`:''}</td><td style="min-width:90px"><div class="bar"><div style="width:${prog*100}%;background:${col}"></div></div></td><td class="text-right tnum">${fmt$(done?j.cost:Math.max(j.cost,0))}</td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="muted">No cloud jobs yet — they appear when eligible jobs' expected on-prem wait exceeds the threshold.</td></tr>`;
+
+  // queue table
+  const qs=H.queue.slice(0,40);
+  $('#queueRows').innerHTML=qs.length? qs.map(j=>{ const tp=T[j.k]; const exp=Math.max(j.est||0,S.t-j.submit);
+    const cloud=!j.eligible? `<span class="muted" title="${j.why}">on-prem only</span>` : exp>=P.thr*60? (j.notes.bud?'<span class="c-w">budget</span>':j.notes.link?'<span class="c-w">link down</span>':j.notes.stock?'<span class="c-w">stockout</span>':'<span class="c-p">bursting</span>') : `<span class="muted">in ${fmtH(P.thr*60-exp)}</span>`;
+    return `<tr><td class="mono">#${j.id}</td><td><span class="flex items-center gap-2"><span class="dot" style="background:var(${tp.col})"></span>${tp.short}</span></td><td class="tnum">${fmtH(S.t-j.submit)}</td><td class="tnum">${fmtH(j.est||0)}</td><td>${cloud}</td></tr>`; }).join('')
+    : `<tr><td colspan="5" class="muted">Queue empty.</td></tr>`;
+
+  // budgets
+  $('#budgets').innerHTML=Object.entries(DEPTS).map(([k,n])=>{ const sp=Math.max(0,S.deptSpend[k]), cm=Math.max(0,S.committed[k]); const pct=Math.min(100,(sp+cm)/P.bud*100);
+    const col=pct>90?'var(--t-error)':pct>70?'var(--t-warning)':'var(--t-success)';
+    return `<div><div class="flex justify-between text-xs"><span>${n}</span><span class="tnum muted">${fmt$(sp)} spent + ${fmt$(cm)} in flight / ${fmt$(P.bud)}</span></div>
+      <div class="bar mt-1"><div style="width:${pct}%;background:${col}"></div></div></div>`; }).join('');
+
+  // staged
+  const st=Object.entries(S.staged).sort((a,b)=>b[1].last-a[1].last);
+  $('#staged').innerHTML=st.length? st.map(([id,v])=>`<div class="flex justify-between gap-2"><span class="mono truncate">${id}</span><span class="muted tnum">${v.size} TB · used ${fmtH(S.t-v.last)} ago · purge in ${fmtH(Math.max(0,7*1440-(S.t-v.last)))}</span></div>`).join('') : '<div class="muted">Nothing staged yet.</div>';
+
+  // log
+  const f=$('#logFilter').value; const col={info:'var(--t-muted)',burst:'var(--t-primary)',data:'var(--t-c6)',warn:'var(--t-warning)',ok:'var(--t-success)'};
+  $('#log').innerHTML=S.log.filter(e=>f==='all'||e.cls===f).slice(0,80).map(e=>`<div class="log-row"><span class="mono muted">${fmtClock(e.t)}</span><span><span class="dot mr-1" style="background:${col[e.cls]};width:7px;height:7px"></span>${e.msg}</span></div>`).join('');
+
+  drawCharts();
+}
+
+function drawChart(cv,cfg){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w) return;
+  cv.width=w*dpr; cv.height=h*dpr; const x=cv.getContext('2d'); x.scale(dpr,dpr); x.clearRect(0,0,w,h);
+  const muted=cssv('--t-muted'), border=cssv('--t-border'); x.font='12px system-ui, sans-serif';
+  const pad={l:40,r:cfg.right?44:10,t:8,b:20}; const d=S.ts;
+  const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  if(d.length<2){ x.fillStyle=muted; x.fillText('Collecting data…',pad.l,h/2); return; }
+  const t0=d[0].t, t1=d[d.length-1].t; const X=t=>pad.l+(t-t0)/Math.max(1,t1-t0)*iw;
+  const ymaxL=Math.max(1,...cfg.left.flatMap(s=>d.map(s.get)))*1.15;
+  const ymaxR=cfg.right? Math.max(0.1,...d.map(cfg.right.get))*1.15:1;
+  x.strokeStyle=border; x.fillStyle=muted; x.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=pad.t+ih*i/4; x.globalAlpha=.6; x.beginPath(); x.moveTo(pad.l,y); x.lineTo(w-pad.r,y); x.stroke(); x.globalAlpha=1;
+    x.textAlign='right'; x.fillText(cfg.fmtL(ymaxL*(1-i/4)),pad.l-6,y+4);
+    if(cfg.right){ x.textAlign='left'; x.fillText(cfg.fmtR(ymaxR*(1-i/4)),w-pad.r+6,y+4); } }
+  x.textAlign='center';
+  const dayStart=Math.ceil(t0/1440)*1440; for(let t=dayStart;t<=t1;t+=1440){ x.fillText('D'+(t/1440+1),X(t),h-4); }
+  const line=(get,color,ymax,fill)=>{ x.beginPath(); d.forEach((p,i)=>{ const px=X(p.t), py=pad.t+ih*(1-get(p)/ymax); i?x.lineTo(px,py):x.moveTo(px,py); });
+    x.strokeStyle=color; x.lineWidth=2; x.stroke();
+    if(fill){ x.lineTo(X(t1),pad.t+ih); x.lineTo(X(t0),pad.t+ih); x.closePath(); x.globalAlpha=.12; x.fillStyle=color; x.fill(); x.globalAlpha=1; } };
+  cfg.left.forEach(s=>line(s.get,cssv(s.col),ymaxL,s.fill)); if(cfg.right) line(cfg.right.get,cssv(cfg.right.col),ymaxR,false);
+}
+function drawCharts(){
+  drawChart($('#chWait'),{left:[{get:p=>p.bw,col:'--t-error',fill:true},{get:p=>p.hw,col:'--t-success',fill:true}],fmtL:v=>v.toFixed(v<10?1:0)+'h'});
+  drawChart($('#chCloud'),{left:[{get:p=>p.vms,col:'--t-primary',fill:true}],fmtL:v=>v.toFixed(0),right:{get:p=>p.sp,col:'--t-c3'},fmtR:v=>'$'+v.toFixed(v<10?1:0)+'k'});
+}
+
+function renderAll(){ updateTopo(); renderPanels(); }
+
+/* Job modal */
+function openJob(id){
+  const j=[...H.cloud,...H.hist].find(x=>x.id===id); if(!j) return; const tp=T[j.k];
+  const cur=j.state==='done'?9:j.stage;
+  const chips=STEPS.map((n,i)=>{ const skipped=(i===3&&j.skipped)||(i===6&&tp.out===0); const st= skipped?'skip': i<cur?'done': i===cur?'cur':'pend';
+    const cls=st==='done'?'tint-s bd-s':st==='cur'?'tint-p bd-p pulse':st==='skip'?'':'';
+    return `<div class="step ${cls}" style="${st==='pend'||st==='skip'?'opacity:.55':''}"><div class="text-xs muted">${i+1}</div><div class="text-sm font-medium">${n}</div><div class="text-xs muted">${st==='skip'?'skipped':st==='done'?'✓':st==='cur'?'in progress':''}</div></div>`; }).join('');
+  const tl=j.tl.map(([s,t,n])=>`<div class="log-row"><span class="mono muted">${fmtClock(t)}</span><span><b>${s===9?'Done':STEPS[s]}</b>${n?' — '+n:''}</span></div>`).join('');
+  $('#modalBody').innerHTML=`<div class="flex items-start justify-between gap-3"><div><div class="sec-title">Cloud job #${j.id}</div><div class="text-lg font-semibold">${tp.name}</div>
+      <div class="text-sm muted">${DEPTS[tp.dept]} · input <span class="mono">${j.ds}</span> (${j.size} TB) · ${j.cfg.vms.map(([v,n])=>n+'× '+VM[v].short).join(' + ')} · ${j.cfg.stage==='s1'?'Stage 1':'Stage 2'}</div></div>
+      <button class="btn" onclick="closeModal()">✕</button></div>
+    <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4">${chips}</div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+      ${kpi('Submitted',fmtClock(j.submit))}${kpi('Burst after',fmtH(j.burstAt-j.submit))}${kpi('Cost so far',fmt$(j.cost),'est '+fmt$(j.estCost))}${kpi('Preemptions',j.preempts||0)}
+    </div>
+    <div class="sec-title mt-4 mb-1">Timeline &amp; audit trail</div><div>${tl}</div>`;
+  $('#modal').classList.remove('hidden'); $('#modal').classList.add('flex');
+}
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modal').classList.remove('flex'); }
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+$('#cloudRows').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-job]'); if(tr) openJob(+tr.dataset.job); });
+
+/* =====================================================================
+   Controls
+   ===================================================================== */
+function bindControls(){
+  const upd=()=>{
+    P.speed=SPEEDS[+$('#speed').value][0]; $('#vSpeed').textContent=SPEEDS[+$('#speed').value][1];
+    P.rate=+$('#rate').value; $('#vRate').textContent=P.rate+' / h';
+    P.load=+$('#load').value; $('#vLoad').textContent=P.load+'%';
+    P.thr=+$('#thr').value; $('#vThr').textContent=P.thr+' h';
+    P.bud=+$('#bud').value; $('#vBud').textContent=fmt$(P.bud);
+    P.bw=+$('#bw').value; P.cap=$('#cap').value; P.pre=+$('#pre').value; $('#vPre').textContent=P.pre+'% / h';
+    P.bursting=$('#bursting').checked; P.stage=$('#stage').value;
+  };
+  $$('#tab-twin input, #tab-twin select').forEach(el=>el.addEventListener('input',upd));
+  $('#cap').addEventListener('change',()=>log('info',`Capacity model → ${$('#cap').value==='spot'?'Spot VMs':'DWS Flex-start (guaranteed, slower start, ~1.6× Spot)'}`));
+  $('#stage').addEventListener('change',()=>log('info',`Service catalog → ${$('#stage').value==='s1'?'Stage 1: unchanged containers':'Stage 2: GPU engines (Parabricks, Dorado, RFdiffusionAA/LigandMPNN/AF3, optimized OpenFE)'} for new bursts`));
+  $('#bursting').addEventListener('change',()=>log('info',`Cloud bursting ${$('#bursting').checked?'enabled':'disabled'} in submit filter`));
+  upd();
+  $('#btnPlay').onclick=()=>{ running=!running; $('#btnPlay').textContent=running?'❚❚ Pause':'▶ Play'; };
+  $('#btnReset').onclick=()=>reset();
+  $('#evOutage').onclick=()=>{ S.outageUntil=S.t+360; log('warn','⚡ Interconnect outage — transfers pause, bursting held; The on-prem cluster keeps running autonomously'); };
+  $('#evStock').onclick=()=>{ S.stockUntil=S.t+720; log('warn',`⛔ Spot GPU stockout in the cloud region — ${P.cap==='spot'?'GPU bursts held (switch to DWS to keep going)':'DWS Flex-start still obtains capacity'}`); };
+  $('#evSurge').onclick=()=>{ S.surgeUntil=S.t+480; log('warn','📈 Grant-deadline surge — arrivals ×3 for 8 h'); };
+}
+
+/* Tabs */
+$('#tabs').addEventListener('click',e=>{ const t=e.target.closest('.tab'); if(!t) return;
+  $$('.tab').forEach(x=>x.classList.toggle('active',x===t));
+  ['journey','twin','flow','life','pipes','arch'].forEach(n=>$('#tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));
+  if(t.dataset.tab==='twin') drawCharts(); });
+
+/* Main loop */
+let last=performance.now(), uiAcc=0;
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(running){ let m=P.speed*dt; while(m>0){ const d=Math.min(5,m); step(d); m-=d; } }
+  if(!$('#tab-twin').classList.contains('hidden')){ animate(dt); uiAcc+=dt; if(uiAcc>0.25){ uiAcc=0; updateTopo(); renderPanels(); } }
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   TAB 2 — Policy explorer
+   ===================================================================== */
+function initPolicy(){
+  $('#pe-type').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}" ${k==='wgs'?'selected':''}>${t.name}</option>`).join('');
+  $$('#tab-flow input, #tab-flow select').forEach(el=>el.addEventListener('input',evalPolicy));
+  evalPolicy();
+}
+function evalPolicy(){
+  const k=$('#pe-type').value, tp=T[k], dc=$('#pe-class').value, baa=$('#pe-baa').checked, wait=+$('#pe-wait').value, thr=+$('#pe-thr').value,
+        quota=+$('#pe-quota').value, link=$('#pe-link').value, cap=$('#pe-cap').value, stage=$('#pe-stage').value;
+  $('#pe-wait-v').textContent=wait+' h'; $('#pe-thr-v').textContent=thr+' h'; $('#pe-quota-v').textContent='$'+quota.toLocaleString();
+  const cfg=tp[stage]; const cost=cfg? cfg[1].reduce((a,[v,n])=>a+VM[v].rate*n,0)*(cap==='dws'?1.6:1)*cfg[0] : 0;
+  const steps=[]; let result=null, stop=false;
+  const add=(title,st,detail)=>steps.push({title,st,detail});
+  add('Submit','ok',`Researcher runs <code>sbatch</code> as today — no new portal, no code change.`);
+  // eligibility
+  if(k==='clin'||dc==='clinical'){ add('Data eligibility','fail','Clinically reported assay — must stay on-prem until the regulator approves the cloud workflow.'); stop=true; result='onprem-only'; }
+  else if(dc==='phi' && !baa){ add('Data eligibility','fail','Patient data, but service perimeter + BAA not yet in place (Phase 2 deliverable).'); stop=true; result='onprem-only'; }
+  else add('Data eligibility','ok', dc==='phi'?'Patient data allowed: VPC-SC perimeter, CMEK and BAA in place.':'De-identified research data may leave the site.');
+  // workload
+  if(!stop){ if(k==='ood'){ add('Workload type','fail','Interactive sessions stay on-prem (latency, user experience).'); stop=true; result='onprem-only'; }
+             else add('Workload type','ok',`${tp.name} is batch and runs in an existing Apptainer container.`); } else add('Workload type','skip','—');
+  // federation
+  if(!stop){ if(wait===0){ add('Federation: where does it start first?','ok','On-prem has free capacity now → runs on-prem immediately; cloud sibling cancelled.'); stop=true; result='onprem-now'; }
+             else if(wait<thr){ add('Federation: where does it start first?','fail',`Expected on-prem wait ${wait} h is below the ${thr} h threshold → no cloud sibling; job waits on-prem.`); stop=true; result='onprem-queue'; }
+             else add('Federation: where does it start first?','ok',`Expected on-prem wait ${wait} h ≥ ${thr} h → cloud sibling offered.`); } else add('Federation: where does it start first?','skip','—');
+  // quota
+  if(!stop){ if(cost>quota){ add('Department budget','fail',`Estimated ${fmt$(cost)} exceeds remaining ${fmt$(quota)} → stays queued on-prem; FinOps notified.`); stop=true; result='onprem-queue'; }
+             else add('Department budget','ok',`Estimated ${fmt$(cost)} fits in remaining ${fmt$(quota)}; amount reserved.`); } else add('Department budget','skip','—');
+  // link
+  if(!stop){ if(link==='down'){ add('Interconnect health','fail','Link down → broker holds bursting; The on-prem cluster keeps running on its own.'); stop=true; result='onprem-queue'; }
+             else add('Interconnect health','ok','Redundant Interconnect healthy.'); } else add('Interconnect health','skip','—');
+  // capacity
+  if(!stop){ const gpu=needsGPU(cfg[1]);
+    if(cap==='stock' && gpu){ add('Cloud capacity','fail','Spot GPU stockout → job stays queued; recommend DWS Flex-start or a reservation for this workload.'); stop=true; result='onprem-queue'; }
+    else add('Cloud capacity','ok', cap==='dws'?'DWS Flex-start guarantees capacity (start may take 15–60 min).': gpu?'Spot GPUs available.':'CPU capacity available.'); } else add('Cloud capacity','skip','—');
+  if(!stop) result='cloud';
+  const icon={ok:'✓',fail:'✕',skip:'–'}, cls={ok:'tint-s bd-s',fail:'tint-e bd-e',skip:''};
+  $('#pe-steps').innerHTML=steps.map((s,i)=>`<div class="step ${cls[s.st]} flex gap-3 items-start" style="${s.st==='skip'?'opacity:.5':''}">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-semibold flex-none ${s.st==='ok'?'c-s':s.st==='fail'?'c-e':'muted'}" style="border:1px solid currentColor">${icon[s.st]}</div>
+      <div class="min-w-0"><div class="text-sm font-medium">${i+1}. ${s.title}</div><div class="text-xs muted mt-0.5">${s.detail}</div></div></div>`).join('');
+  // result
+  const onpremT=wait+tp.run/60;
+  let html='';
+  if(result==='cloud'){
+    const ds=(tp.ds[2]+tp.ds[3])/2, xferMin=ds/(100*0.65*60/8/1000), prov=cap==='dws'?37:7, cloudT=(xferMin+prov)/60+cfg[0]+ds*tp.out/(100*0.65*60/8/1000)/60;
+    html=`<div class="sec-title">Placement</div><div class="text-lg font-semibold c-p mt-1">☁ Burst to Google Cloud</div>
+      <div class="text-sm muted mt-1">${cfg[1].map(([v,n])=>n+'× '+VM[v].short).join(' + ')}${tp.batch?' via Cloud Batch (Nextflow)':' via Cluster Toolkit Slurm'}</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">${kpi('Time to results — on-prem',fmtH(onpremT*60),'wait + runtime')}${kpi('Time to results — cloud',fmtH(cloudT*60),'stage-in + boot + run + return','c-s')}</div>
+      <div class="text-sm mt-3">≈ <b>${(onpremT/cloudT).toFixed(1)}×</b> faster to results · est. <b>${fmt$(cost)}</b> ${cap==='dws'?'(DWS)':'(Spot)'}.</div>
+      <div class="text-xs muted mt-2">Next: the 9-step data lifecycle runs as chained Slurm jobs (see tab ③).</div>`;
+  } else {
+    const label={'onprem-now':'▣ Runs on-prem now','onprem-queue':'▣ Waits on-prem','onprem-only':'🔒 On-prem only'}[result];
+    html=`<div class="sec-title">Placement</div><div class="text-lg font-semibold mt-1 ${result==='onprem-now'?'c-s':'c-w'}">${label}</div>
+      <div class="grid grid-cols-2 gap-3 mt-3">${kpi('Expected wait',fmtH(wait*60))}${kpi('Time to results',fmtH(onpremT*60),'wait + on-prem runtime')}</div>
+      <div class="text-xs muted mt-3">Policy decisions are logged to the audit trail with the reason, so finance and security can review every placement.</div>`;
+  }
+  $('#pe-result').innerHTML=html;
+  $('#pe-cmd').textContent=`$ sbatch --partition=${tp.g?'gpu':'cpu'} \\\n    --gres=gpu:${tp.g} -c ${Math.min(tp.c,64)} \\\n    --container=${k}.sif run_${k}.sh\nSubmitted batch job 48213${Math.floor(Math.random()*9)}`;
+  $('#pe-lua').textContent=`-- job_submit.lua (policy layer, simplified)
+local cls = registry.classify(job.inputs)   -- "${dc}"
+if cls == "clinical" or (cls == "phi" and not BAA) then
+  job.clusters = "onprem"                      -- on-prem only
+elseif job.interactive then
+  job.clusters = "onprem"
+elseif quota.remaining("${tp.dept}") < est_cost(job) then
+  job.clusters = "onprem"; finops.notify(job)
+else
+  job.clusters = "onprem,gcp-cloud"            -- federated siblings
+  job.burst_after = "${thr}h"                -- wait-time trigger
+end
+audit.log(job, cls, job.clusters)`;
+}
+
+/* =====================================================================
+   TAB 3 — Lifecycle runner
+   ===================================================================== */
+const LC=[
+  {n:'Eligibility check',d:'May this data leave the site? Checked before anything is provisioned.',f:'Ineligible → job stays on-prem; reason logged.'},
+  {n:'Source registration',d:'Pin source with snapshot/checksums; auto-register dataset from job inputs.',f:'Pin fails → reject job, notify researcher.'},
+  {n:'Landing zone',d:'Regional bucket + HPC storage with fixed security (CMEK, VPC-SC, audit).',f:'Retry, then fall back to on-prem.'},
+  {n:'Input transfer',d:'Storage Transfer Service over Interconnect; skipped if already staged & unchanged.',f:'Retry with backoff; release compute reservation.'},
+  {n:'Integrity validation',d:'Checksums at landing match pinned source.',f:'Re-transfer failed files; block compute.'},
+  {n:'Compute execution',d:'Cluster Toolkit Slurm nodes boot, run unchanged container, scale to zero.',f:'Keep staged input for 72 h retry window; auto-requeue on preemption.'},
+  {n:'Output transfer',d:'Results return to the required destination on the PFS.',f:'Retry; keep outputs in the cloud.'},
+  {n:'Destination validation',d:'Checksums match at destination.',f:'Block cleanup; alert owner.'},
+  {n:'Cleanup',d:'Delete scratch; write cost + audit record for the job.',f:'Hard retention limit (30 days), escalate before deletion.'},
+];
+function renderLC(state){
+  $('#lc-steps').innerHTML=LC.map((s,i)=>{ const st=state[i]||'pend';
+    const cls={ok:'tint-s bd-s',fail:'tint-e bd-e',run:'tint-p bd-p pulse',skip:'',retry:'tint-w bd-w',stop:'',pend:''}[st];
+    const badge={ok:'<span class="c-s">✓ done</span>',fail:'<span class="c-e">✕ failed</span>',run:'<span class="c-p">● running</span>',skip:'<span class="muted">– skipped</span>',retry:'<span class="c-w">↻ retrying</span>',stop:'<span class="muted">not reached</span>',pend:'<span class="muted">pending</span>'}[st];
+    return `<div class="step ${cls}" style="${st==='skip'||st==='stop'?'opacity:.55':''}">
+      <div class="flex justify-between text-xs"><span class="muted">Step ${i+1}</span>${badge}</div>
+      <div class="font-medium text-sm mt-1">${s.n}</div><div class="text-xs muted mt-1">${s.d}</div>
+      <div class="text-xs mt-2"><span class="c-w">Failure path:</span> <span class="muted">${s.f}</span></div></div>`; }).join('');
+}
+let lcBusy=false;
+async function runLC(){
+  if(lcBusy) return; lcBusy=true; $('#lc-run').disabled=true;
+  const o={phi:$('#lc-phi').checked,staged:$('#lc-staged').checked,change:$('#lc-change').checked,mismatch:$('#lc-mismatch').checked,preempt:$('#lc-preempt').checked,jobfail:$('#lc-jobfail').checked,dest:$('#lc-dest').checked,nores:$('#lc-nores').checked};
+  const st={}; const logEl=$('#lc-log'); logEl.innerHTML=''; let t=0;
+  const L=(cls,msg)=>{ t+=Math.round(1+Math.random()*4); logEl.insertAdjacentHTML('beforeend',`<div class="log-row"><span class="mono muted">T+${t}m</span><span class="${cls}">${msg}</span></div>`); logEl.scrollTop=logEl.scrollHeight; };
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const go=async(i,res,msg,cls='')=>{ st[i]='run'; renderLC(st); await wait(650); st[i]=res; renderLC(st); L(cls,msg); await wait(150); };
+  const stopRest=from=>{ for(let i=from;i<9;i++) st[i]='stop'; renderLC(st); };
+  renderLC(st);
+  if(o.phi){ await go(0,'fail','Eligibility: patient data but perimeter/BAA not in place → job stays on-prem. Nothing provisioned.','c-e'); stopRest(1); return done(); }
+  await go(0,'ok','Eligibility: de-identified research data — cleared to leave site.','c-s');
+  await go(1,'ok',`Registered EXOME-cohort-3 · pinned snapshot snap-7f3a (checksums captured)${o.change?'. Source modified after pin → transfer uses pinned snapshot; change ignored for this run.':''}`);
+  await go(2,'ok','Landing zone ready: gs://hpc-portal-cloud-cg (CMEK, VPC-SC, audit on).');
+  if(o.staged){ await go(3,'skip','Input transfer skipped — dataset already staged & checksums unchanged.'); }
+  else await go(3,'ok','Transferred 11.6 TB over 100G Interconnect in ~24 min (Storage Transfer Service, 4 agents).');
+  if(o.mismatch && !o.staged){ await go(4,'fail','Integrity: 3 files mismatched — compute BLOCKED.','c-e'); st[3]='retry'; renderLC(st); L('c-w','Re-transferring 3 failed files…'); await wait(700); st[3]='ok'; renderLC(st); await go(4,'ok','Integrity: all checksums match pinned source.','c-s'); }
+  else await go(4,'ok','Integrity: all checksums match pinned source.','c-s');
+  if(o.jobfail){ await go(5,'fail','Compute: job exited with error (bad sample sheet). Staged input kept for 72 h retry window.','c-e');
+    st[6]='skip'; st[7]='skip'; renderLC(st); L('muted','No output to return. Researcher notified with logs.');
+    await go(8,'ok','Cleanup after retry window: scratch deleted · cost $3.10 recorded · audit A-2291.'); return done(); }
+  if(o.preempt){ await go(5,'retry','Compute: Spot VM preempted at 62% → auto-requeued; progress since last checkpoint lost; input kept.','c-w'); await go(5,'ok','Compute: finished on replacement nodes (8× c4d + 4× g2); nodes scaled to zero.','c-s'); }
+  else await go(5,'ok','Compute: finished on 8× c4d + 4× g2; nodes scaled to zero.','c-s');
+  if(o.nores){ st[6]='skip'; st[7]='skip'; renderLC(st); L('muted','Output: job declared "no results to return" — nothing to send back.'); }
+  else {
+    await go(6,'ok','Output: 240 GB returned to /data/genomics/exome/results/.');
+    if(o.dest){ await go(7,'fail','Destination validation FAILED → cleanup BLOCKED, owner alerted.','c-e'); st[6]='retry'; renderLC(st); L('c-w','Re-sending output…'); await wait(700); st[6]='ok'; renderLC(st); await go(7,'ok','Destination validation passed.','c-s'); }
+    else await go(7,'ok','Destination validation passed.','c-s');
+  }
+  await go(8,'ok','Cleanup: scratch deleted · input cached 7 days for reuse · cost $14.54 recorded · audit A-2290.','c-s');
+  return done();
+  function done(){ lcBusy=false; $('#lc-run').disabled=false; }
+}
+
+/* =====================================================================
+   TAB 4 — Pipelines
+   ===================================================================== */
+const PIPES=[
+  {n:'Free Energy (OpenFE)',onprem:240,s1:18,s2:3.5,x:'68×',spot:203.14,cud:221.76,red:'−87%',bott:'240 h serial on 1× H100: 180–360 independent simulation legs run one after another.',lever:'Independent edge fan-out + CUDA MPS (+36%) + OpenFE v1.7 / OpenMM 8.2 settings (~2×) + konnektor MST (−30% edges) on 32× RTX PRO 6000 (4× g4-standard-384).',proof:'Coupled HREX physics kept intact inside each GPU process; identical MBAR ΔΔG estimation.'},
+  {n:'Toxicity Binders',onprem:100,s1:8,s2:4.5,x:'22×',spot:1646.18,cud:1341.63,red:'−75% to −80%',bott:'Monolithic 10× H100 job for 100 h blocks Slurm backfill; spends structure prediction on weak candidates.',lever:'All-atom 3-stage funnel: RFdiffusionAA → LigandMPNN → 2-stage AlphaFold 3 / Boltz-2 on 64× H200 (8× a3-ultragpu-8g).',proof:'Peer-reviewed all-atom tools (Science, Nature Methods, Nature); MIT-licensed Boltz-2 for commercial co-development.'},
+  {n:'Tumor WGS',onprem:24,s1:3.5,s2:50/60,x:'28×',spot:1.90,cud:1.52,red:'−98%',bott:'>75% of runtime in BWA-MEM alignment and GATK Mutect2 on serial CPUs.',lever:'Clara Parabricks GPU fq2bam + mutectcaller on 1× g2-standard-48 (4× L4).',proof:'99.96% SEQC2 somatic F1 concordance vs CPU GATK4 Mutect2. Clinically reported assays stay on-prem pending regulatory.'},
+  {n:'Nanopore Methylation',onprem:20,s1:2.4,s2:0.75,x:'27×',spot:34.30,cud:27.95,red:'−62% to −69%',bott:'A single CPU core decompressing 10 TB of raw signal can\'t keep the GPU busy.',lever:'Dorado GPU-native 5mC/5hmC + POD5 on 1× a3-ultragpu-8g (8× H200, 12 TiB local NVMe).',proof:'≥99% (Q20+) modal accuracy on R10.4.1; standard MM/ML modBAM and modkit outputs.'},
+  {n:'Exome Cohort',onprem:9,s1:1.0,s2:0.5,x:'18×',spot:14.54,cud:18.24,red:'−91%',bott:'4-node concurrency cap on a 12 TB cohort.',lever:'4× G2 Parabricks + 8× C4D Turin + Seqera Fusion v2 (Nextflow).',proof:'Zero caller substitutions — FACETS, Manta, Strelka2 and MSIsensor unchanged.'},
+];
+let ppSel=0;
+function renderPipes(){
+  const runs=+$('#pp-runs').value, price=$('#pp-price').value; $('#pp-runs-v').textContent=runs;
+  const tot=k=>PIPES.reduce((a,p)=>a+p[k],0); const cost=tot(price);
+  $('#pp-kpis').innerHTML=kpi('On-prem wall time (5 runs)',tot('onprem').toFixed(0)+' h','cumulative','c-e')+kpi('Stage 1 · unchanged containers','32.9 h','11.9× aggregate','c-w')+kpi('Stage 2 · GPU engines','~10.1 h','39× aggregate','c-s')+
+    kpi(`Monthly at ${runs} run(s) each`,`${Math.round((tot('onprem')-tot('s2'))*runs).toLocaleString()} h saved`,`${fmt$(cost*runs)} ${price==='spot'?'Spot':'CUD'} compute / month`,'c-p');
+  const L=v=>Math.log10(Math.max(0.3,v)), max=L(300), min=L(0.3), W=v=>((L(v)-min)/(max-min)*100).toFixed(1);
+  $('#pp-bars').innerHTML=PIPES.map((p,i)=>`<div class="cursor-pointer rounded-lg p-2 ${i===ppSel?'tint-p':''}" data-pp="${i}">
+      <div class="flex justify-between text-sm"><span class="font-medium">${p.n}</span><span class="tnum"><b class="c-s">${p.x}</b> <span class="muted">· ${fmt$(p[price])} ${p.red}</span></span></div>
+      ${[['onprem','--t-error','On-prem'],['s1','--t-c3','Stage 1'],['s2','--t-success','Stage 2']].map(([k,c,l])=>`<div class="flex items-center gap-2 mt-1"><span class="text-xs muted w-14">${l}</span><div class="flex-1 bar" style="height:10px"><div style="width:${W(p[k])}%;background:var(${c})"></div></div><span class="text-xs tnum w-12 text-right">${fmtH(p[k]*60)}</span></div>`).join('')}
+    </div>`).join('');
+  const p=PIPES[ppSel];
+  $('#pp-detail').innerHTML=`<div class="sec-title">${p.n}</div>
+    <div class="grid grid-cols-3 gap-2 mt-3">${kpi('On-prem',fmtH(p.onprem*60),'','c-e')}${kpi('Stage 2',fmtH(p.s2*60),'','c-s')}${kpi('Speedup',p.x,p.red)}</div>
+    <div class="mt-4 space-y-3 text-sm">
+      <div><div class="text-xs c-e font-semibold">Bottleneck on-prem</div><div class="mt-1">${p.bott}</div></div>
+      <div><div class="text-xs c-p font-semibold">Stage 2 lever (cloud region)</div><div class="mt-1">${p.lever}</div></div>
+      <div><div class="text-xs c-s font-semibold">Scientific fidelity</div><div class="mt-1">${p.proof}</div></div>
+      <div class="text-xs muted">Batch cost: ${fmt$(p.spot)} Spot · ${fmt$(p.cud)} 3-yr CUD.</div>
+    </div>`;
+}
+$('#pp-bars').addEventListener('click',e=>{ const d=e.target.closest('[data-pp]'); if(d){ ppSel=+d.dataset.pp; renderPipes(); } });
+['#pp-runs','#pp-price'].forEach(s=>$(s).addEventListener('input',renderPipes));
+
+/* =====================================================================
+   TAB 5 — Architecture
+   ===================================================================== */
+const ARCH={
+  catalog:{g:'cp',n:'Service catalog',s:'CPU · GPU · memory · storage templates',d:'Pre-approved templates exposed as Slurm partitions/QOS, Open OnDemand forms and Cluster Toolkit blueprints. Size, retention and performance tier are user options; perimeter, encryption, region and audit are fixed.'},
+  broker:{g:'cp',n:'Resource broker',s:'Slurm federation + submit filter',d:'Policy lives in job_submit.lua: data eligibility, department quota, workload type. Federation submits siblings to on-prem and the cloud cluster; the job starts wherever it can start first. Burst trigger = expected wait time and job size, not "is on-prem free?". Option B: cloud partition on-prem (simpler, but cloud nodes depend on the on-prem controller).'},
+  data:{g:'cp',n:'Data orchestration',s:'Registry · locality · lifecycle',d:'Dataset registry filled automatically from job inputs (a hand-kept PB-scale registry would go stale). Knows what is staged, what may leave the site, and what it costs. Runs the 9-step lifecycle as chained Slurm jobs.'},
+  finops:{g:'cp',n:'Governance & FinOps',s:'Identity · quotas · cost · audit',d:'Department QOS burst quotas, hard MaxNodes ceilings, Cloud Billing budgets with automatic shutoff, labels per job, cost mapped to research grants, Cloud Audit Logs and a per-job audit record at cleanup.'},
+  onprem:{g:'onp',n:'On-prem Slurm cluster',s:'708 GPUs · 15,750 cores',d:'Stays authoritative and autonomous. Keeps running if the cloud or the link is down. Clinically reported assays and interactive sessions stay here.'},
+  weka:{g:'onp',n:'Parallel file system',s:'PB-scale archive',d:'The archive never moves. Only active 10–12 TB working sets are staged out; results return to a required destination on the PFS.'},
+  ct:{g:'gcp',n:'Cluster Toolkit Slurm',s:'Default cloud compute',d:'CPU (C4D) and GPU (G2 L4, G4 RTX PRO 6000, A3 Ultra H200) node groups that scale to zero. Runs existing Apptainer containers unchanged on Rocky Linux 8.10.'},
+  batch:{g:'gcp',n:'Cloud Batch',s:'Nextflow only',d:'Exception path for pipelines that submit to Batch natively (e.g., an exome cohort via Seqera). GKE is not used — it would mean repackaging containers that already run on Slurm VMs.'},
+  lustre:{g:'gcp',n:'Managed Lustre / cloud PFS',s:'HPC storage — decision',d:'Managed Lustre (available in the chosen region): Google-managed, no PFS cloud licence, two copy hops each way; mount at the same path as on-prem. cloud deployment of the on-prem PFS: native snapshot-to-object path, same namespace, in-house or partner operated. Decide in Phase 1.'},
+  gcs:{g:'gcp',n:'Cloud Storage landing zone',s:'Regional · CMEK · VPC-SC',d:'Regional buckets in the cloud region with strict IAM, customer-managed keys and audit. Region and security fixed; size and retention configurable. Staged inputs auto-purge after 7 days unused.'},
+  ic:{g:'x',n:'Cloud Interconnect + Storage Transfer Service',s:'Network + transfer tool',d:'Not alternatives: Interconnect is the network (redundant links, controlled bandwidth); Storage Transfer Service is the tool that runs over it (multiple agents, throttling, incremental sync). 12 TB crosses 100G in ~16 min at line rate (~25 min realistic) — small next to multi-day queue waits.'},
+  obs:{g:'x',n:'Shared observability & identity',s:'Metrics · logs · cost · IDs',d:'One view of Slurm, GPU telemetry, transfers and cost across both sites. On-prem user and group IDs match in the cloud (OS Login / directory sync) so shared-storage permissions keep working.'},
+};
+let archSel='broker';
+function renderArch(){
+  const grp={cp:'#arch-cp',onp:'#arch-onp',gcp:'#arch-gcp',x:'#arch-x'};
+  for(const g in grp) $(grp[g]).innerHTML=Object.entries(ARCH).filter(([,a])=>a.g===g).map(([k,a])=>`<div class="arch ${k===archSel?'sel':''}" data-arch="${k}"><div class="text-sm font-medium">${a.n}</div><div class="text-xs muted">${a.s}</div></div>`).join('');
+  const a=ARCH[archSel]; $('#arch-detail').innerHTML=`<div class="sec-title">Component</div><div class="text-lg font-semibold mt-1">${a.n}</div><div class="text-xs muted">${a.s}</div><div class="text-sm mt-3 leading-relaxed">${a.d}</div>`;
+}
+$('#tab-arch').addEventListener('click',e=>{ const d=e.target.closest('[data-arch]'); if(d){ archSel=d.dataset.arch; renderArch(); } const p=e.target.closest('[data-ph]'); if(p){ phSel=+p.dataset.ph; renderPhases(); } });
+const PH=[
+  {n:'Discover',scope:'Read-only Slurm & GPU metrics; baseline wait times; data classification; confirm On-prem Slurm version; request GPU quota; choose broker & storage.',exit:'Baseline report; broker and storage decisions signed off.',brief:'—'},
+  {n:'Data foundation',scope:'Interconnect, landing zone, VPC-SC perimeter + BAA, identity mapping, lifecycle as chained Slurm jobs.',exit:'A test dataset completes the full lifecycle end to end with validation.',brief:'—'},
+  {n:'Cloud pilot',scope:'Separate Cluster Toolkit cluster; research-only datasets; existing containers unchanged; manual routing.',exit:'Flagship pipelines run in the cloud with matching results.',brief:'Stage 1 — 60-day relief valve (11.9×)'},
+  {n:'Bursting',scope:'Federation + submit filter; wait-time trigger; quotas, chargeback, budgets; Open OnDemand templates.',exit:'Eligible jobs route automatically; 100% cost attribution.',brief:'Stage 1 at scale'},
+  {n:'Optimisation',scope:'Predictive placement, automated scaling, GPU engines (Parabricks, Dorado, RFdiffusionAA/LigandMPNN/AF3, optimised OpenFE), cost tuning.',exit:'Flagship speedups and cost targets met.',brief:'Stage 2 (18×–68×)'},
+];
+let phSel=2;
+function renderPhases(){
+  $('#phases').innerHTML=PH.map((p,i)=>`<div class="arch ${i===phSel?'sel':''}" data-ph="${i}"><div class="text-xs muted">Phase ${i+1}</div><div class="text-sm font-medium">${p.n}</div>${p.brief!=='—'?`<div class="text-xs c-p mt-1">${p.brief}</div>`:''}</div>`).join('');
+  const p=PH[phSel]; $('#phase-detail').innerHTML=`<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm"><div class="step"><div class="text-xs muted">Scope</div><div class="mt-1">${p.scope}</div></div><div class="step"><div class="text-xs muted">Exit criteria</div><div class="mt-1">${p.exit}</div></div><div class="step"><div class="text-xs muted">Benchmark stage</div><div class="mt-1">${p.brief}</div></div></div>`;
+}
+
+/* =====================================================================
+   TAB 0 — User journey (researcher view ⟷ backend view)
+   ===================================================================== */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const JN={
+  ood:{l:'Open OnDemand',s:'web portal',x:200,y:34},
+  cli:{l:'Terminal · sbatch',s:'login node',x:420,y:34},
+  notify:{l:'Notifications',s:'email · Slack',x:640,y:34},
+  filter:{l:'Submit filter',s:'policy · job_submit.lua',x:20,y:128},
+  registry:{l:'Dataset registry',s:'auto from job inputs',x:196,y:128},
+  fed:{l:'Slurm federation',s:'shared slurmdbd',x:372,y:128},
+  finops:{l:'Quotas & budgets',s:'FinOps',x:548,y:128},
+  audit:{l:'Audit & cost log',s:'per-job record',x:724,y:128},
+  onprem:{l:'On-prem Slurm',s:'708 GPUs · 15,750 cores',x:20,y:250},
+  weka:{l:'Parallel file system',s:'PB-scale · /data paths',x:196,y:250},
+  obs:{l:'Observability',s:'metrics · logs · cost',x:108,y:350},
+  ic:{l:'Interconnect + STS',s:'100G · transfer agents',x:372,y:300},
+  ct:{l:'Cluster Toolkit Slurm',s:'scale-to-zero nodes',x:548,y:250},
+  hdml:{l:'Hyperdisk ML',s:'refs · model weights',x:724,y:250},
+  gcs:{l:'Landing zone',s:'Cloud Storage · CMEK',x:548,y:350},
+  lustre:{l:'Managed Lustre',s:'shared scratch',x:724,y:350},
+};
+const JW=156, JH=50;
+const JE=[['cli','filter'],['ood','filter'],['filter','registry'],['filter','finops'],['filter','fed'],['finops','audit'],['fed','onprem'],['fed','ct'],['registry','weka'],['weka','ic'],['ic','gcs'],['gcs','lustre'],['lustre','ct'],['hdml','ct'],['fed','notify'],['audit','notify'],['onprem','obs'],['onprem','weka']];
+function jPath(a,b){
+  const A=JN[a],B=JN[b], ax=A.x+JW/2, ay=A.y+JH/2, bx=B.x+JW/2, by=B.y+JH/2, dx=bx-ax, dy=by-ay;
+  if(Math.abs(dy)<10 && Math.abs(dx)>JW+30){ const cy=A.y-18-Math.abs(dx)*0.04; return `M${ax} ${A.y} C${ax} ${cy} ${bx} ${cy} ${bx} ${B.y}`; }
+  if(Math.abs(dx)>=Math.abs(dy)*1.5){ const x1=dx>0?A.x+JW:A.x, x2=dx>0?B.x:B.x+JW, m=(x1+x2)/2; return `M${x1} ${ay} C${m} ${ay} ${m} ${by} ${x2} ${by}`; }
+  const y1=dy>0?A.y+JH:A.y, y2=dy>0?B.y:B.y+JH, m=(y1+y2)/2; return `M${ax} ${y1} C${ax} ${m} ${bx} ${m} ${bx} ${y2}`;
+}
+
+/* --- Researcher UI mock renderers --- */
+function uiBlock(b){
+  if(b.type==='term') return `<div class="win fade-in"><div class="winbar"><span class="wdots"><i></i><i></i><i></i></span>${esc(b.title||'terminal')}</div><pre class="term">${b.lines.map(l=>l.startsWith('$')?`<span class="c-p">$</span>${esc(l.slice(1))}`:l.startsWith('!')?`<span class="c-s">${esc(l.slice(1))}</span>`:esc(l)).join('\n')}</pre></div>`;
+  if(b.type==='portal') return `<div class="win fade-in"><div class="winbar"><span class="wdots"><i></i><i></i><i></i></span>HPC Research Hybrid Portal</div><div class="p-3">
+      <div class="text-sm font-semibold">${b.title}</div>${b.banner?`<div class="mt-2 text-xs p-2 rounded-md ${b.bannerCls||'tint-p'}">${b.banner}</div>`:''}
+      <div class="mt-2">${(b.fields||[]).map(([k,v,f])=>`<div class="fld"><span class="muted">${k}${f==='req'?' <span class="c-e">*</span>':''}</span><span class="v ${f==='hl'?'bd-p':''}">${v}</span></div>`).join('')}</div>
+      ${b.button?`<div class="mt-3 flex justify-end"><span class="btn ${b.buttonDone?'':'btn-primary'}">${b.button}</span></div>`:''}</div></div>`;
+  if(b.type==='status') return `<div class="win fade-in"><div class="winbar"><span class="wdots"><i></i><i></i><i></i></span>Open OnDemand — My jobs</div><div class="p-3 space-y-3">
+      ${b.rows.map(r=>`<div><div class="flex flex-wrap justify-between gap-2 text-sm"><span><b>${r.name}</b> <span class="muted mono">${r.id}</span></span>
+        <span class="pill ${r.cls||'tint-p c-p'}">${r.status}</span></div>
+        <div class="bar mt-2"><div style="width:${r.pct}%;background:var(${r.col||'--t-primary'})"></div></div>
+        <div class="flex flex-wrap justify-between gap-2 text-xs muted mt-1"><span>${r.detail||''}</span><span>${r.where?`📍 ${r.where}`:''}</span></div>
+        ${r.sub?`<div class="mt-2 text-xs space-y-0.5">${r.sub.map(x=>`<div>${x}</div>`).join('')}</div>`:''}</div>`).join('')}</div></div>`;
+  if(b.type==='notify') return `<div class="win fade-in"><div class="winbar"><span class="wdots"><i></i><i></i><i></i></span>${b.channel}</div><div class="p-3 text-sm">
+      <div class="text-xs muted">${b.from}</div><div class="font-semibold mt-1">${b.subject}</div><div class="mt-2 space-y-1 text-[13px]">${b.body.map(x=>`<div>${x}</div>`).join('')}</div></div></div>`;
+  if(b.type==='usage') return `<div class="win fade-in"><div class="winbar"><span class="wdots"><i></i><i></i><i></i></span>Open OnDemand — Usage &amp; budget</div><div class="p-3 text-sm">
+      <div class="font-semibold">${b.title}</div>${b.rows.map(([k,v])=>`<div class="fld"><span class="muted">${k}</span><span>${v}</span></div>`).join('')}
+      <div class="text-xs muted mt-2">${b.barLabel}</div><div class="bar mt-1"><div style="width:${b.pct}%;background:var(--t-success)"></div></div></div></div>`;
+  return '';
+}
+
+/* --- Journeys --- */
+const JOURNEYS=[
+ { key:'wgs', name:'Genomics Researcher', role:'Cancer genomics lab', av:'GR', col:'--t-c2',
+   goal:'Tumor/normal whole-genome sequencing for an urgent case review in 2 days.',
+   entry:'Terminal · sbatch', wl:'Tumor WGS', withP:'≈ 1.1 h', without:'≈ 38 h', withoutD:'14 h queue + 24 h run on-prem', where:'Google Cloud (automatic)',
+   steps:[
+    {t:'09:02', title:'Submits the job exactly as she does today', actor:'user',
+     ui:[{type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ sbatch tumor_wgs.sh','Submitted batch job 4821307']}],
+     cap:'Same login node, same script, same /data paths. No cloud account and no decision about where to run.',
+     on:['cli','filter'], edges:[['cli','filter']], ops:2,
+     tech:['Slurm calls the submit filter (job_submit.lua) on every submission — there is no separate broker in front of the scheduler.','The filter reads the job: GPU partition, 64 cores, inputs under /data/genomics/cases/CASE-0142, container tumor-wgs.sif.'],
+     code:'slurmctld: _slurm_rpc_submit_batch_job: JobId=4821307\njob_submit/lua: user=genomics_user account=genomics partition=gpu\n  inputs=/data/genomics/cases/CASE-0142  image=tumor-wgs.sif'},
+    {t:'09:02 +1 s', title:'Policy decides where the job may run', actor:'platform',
+     ui:[{type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ squeue --me','  JOBID  PARTITION  NAME      ST  TIME  REASON','4821307  gpu        tumor_wgs  PD  0:00  (Priority)']}],
+     cap:'She sees a normal pending job — nothing new to learn.',
+     on:['filter','registry','finops','audit'], edges:[['filter','registry'],['filter','finops'],['finops','audit']], ops:4,
+     tech:['Dataset registry auto-registers CASE-0142 (0.21 TB) from the job inputs and returns its classification: research-use-only, de-identified → may leave the site.','Budget check: Clinical Genomics has $3,840 of its $5,000 weekly burst budget left; estimated $1.90 is reserved.','The filter allows both clusters and writes an audit entry with the reason.'],
+     code:'registry: CASE-0142 0.21TB class=RUO-deid  eligible=yes\nfinops:   acct=genomics reserve=$1.90  remaining=$3,838\njob.clusters = "onprem,gcp-cloud"\naudit:    4821307 decision=federate reason=RUO'},
+    {t:'09:03', title:'Federation finds the fastest place to start', actor:'platform',
+     ui:[{type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ squeue --me --federation','  JOBID      CLUSTER    NAME      ST  REASON','4821307_si  gcp-cloud  stage-in  R','4821307     gcp-cloud  tumor_wgs  PD  (Dependency)']}],
+     cap:'A minute later it is moving. The only visible difference is the CLUSTER column — fully transparent, no action needed.',
+     on:['fed','onprem','ct'], edges:[['filter','fed'],['fed','onprem'],['fed','ct']], ops:3,
+     tech:['Federation creates sibling jobs on-prem and on the cloud cluster; a shared Slurm accounting database (slurmdbd) tracks both.','The on-prem GPU partition is 96% busy → expected start ≈ 14 h, above the 4 h wait-time threshold, so the cloud sibling may start.','When the cloud sibling starts, Slurm revokes the on-prem sibling automatically.'],
+     code:'fed: sibling onprem       est_start=+14h02m\nfed: sibling gcp-cloud  threshold 4h exceeded → ALLOW\nfed: gcp-cloud allocated → revoke onprem sibling'},
+    {t:'09:03 – 09:06', title:'Her data follows the job automatically', actor:'platform',
+     ui:[{type:'status',rows:[{name:'tumor_wgs',id:'4821307',status:'Preparing data',pct:45,detail:'Step 4 of 9 · copying 0.21 TB input · checksums next',where:'Google Cloud'}]}],
+     cap:'If she opens Open OnDemand she sees progress in plain words. She never copies data or manages storage.',
+     on:['registry','weka','ic','gcs','lustre','hdml'], edges:[['registry','weka'],['weka','ic'],['ic','gcs'],['gcs','lustre']], ops:5,
+     tech:['Source pinned with a storage snapshot and checksums, so files cannot change mid-transfer.','Storage Transfer Service moves 0.21 TB over the 100G Interconnect (about a minute) into the regional landing zone (CMEK, VPC-SC).','Checksums are validated before compute is released — chained Slurm jobs with afterok dependencies.','The reference genome already sits on Hyperdisk ML; it is never re-copied.'],
+     code:'jid1=$(sbatch --parsable stage_in.sh CASE-0142@snap-7f3a)\njid2=$(sbatch --parsable --dependency=afterok:$jid1 tumor_wgs.sh)\nsbatch --dependency=afterok:$jid2 stage_out.sh\nsts: 0.21TB transferred · sha256 OK (412/412 files)'},
+    {t:'09:07 – 09:57', title:'Compute runs on cloud GPUs', actor:'platform',
+     ui:[{type:'status',rows:[{name:'tumor_wgs',id:'4821307',status:'Running',pct:52,col:'--t-success',cls:'tint-s c-s',detail:'Step 6 of 9 · est. finish 09:57',where:'Google Cloud'}]},
+         {type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ tail -2 logs/tumor_wgs.4821307.out','[fq2bam] 100% aligned · duplicates marked · BQSR done','[mutectcaller] calling chr7 …']}],
+     cap:'Same container, same log file at the usual path. She can watch it like any on-prem job.',
+     on:['ct','lustre','hdml','obs'], edges:[['lustre','ct'],['hdml','ct']], ops:4,
+     tech:['Cluster Toolkit boots 1× g2-standard-48 (4× L4) Spot in ~5 min and scales back to zero afterwards.','Stage 1: the existing tumor-wgs.sif runs unchanged. Stage 2: Clara Parabricks fq2bam + mutectcaller (99.96% SEQC2 somatic F1 vs GATK4).','If the Spot VM is preempted, Slurm requeues automatically and the staged input is kept.','Logs and metrics stream to shared observability.'],
+     code:'cluster-toolkit: resume gcp-cloud-g2-[0] (spot) 4m51s\nslurmd[g2-0]: apptainer exec --nv tumor-wgs.sif run.sh\nobs: gpu_util=94%  cost_rate=$2.28/h'},
+    {t:'09:58', title:'Results land where they always do', actor:'user',
+     ui:[{type:'notify',channel:'Email',from:'hpc-portal@example.edu → genomics_user',subject:'✅ tumor_wgs (4821307) completed in 56 min',
+          body:['Results: <span class="mono">/data/genomics/cases/CASE-0142/results/</span>','Ran on: Google Cloud (chosen automatically — on-prem wait was ~14 h)','Cost: $1.90 → lab grant']},
+         {type:'term',title:'genomics_user@onprem-login01: /data/genomics/cases/CASE-0142',lines:['$ ls results/','CASE-0142.somatic.vcf.gz  CASE-0142.tumor.bam  qc_report.html']}],
+     cap:'Results are on the PFS in the same folder — ready for the case review this morning instead of in two days.',
+     on:['ct','lustre','gcs','ic','weka','fed','notify'], edges:[['lustre','gcs'],['gcs','ic'],['ic','weka'],['fed','notify']], ops:4,
+     tech:['Stage-out job returns 11 GB of results to the required destination on the PFS.','Destination checksums are validated — cleanup is blocked until they match.','Slurm marks the job COMPLETED and the notification includes where it ran and what it cost.'],
+     code:'sts: 11GB → /data/genomics/cases/CASE-0142/results · sha256 OK\nslurm: 4821307 COMPLETED exit=0 elapsed=00:56:12\nnotify: email genomics_user@example.edu'},
+    {t:'10:00', title:'Clean-up and charge-back happen on their own', actor:'platform',
+     ui:[{type:'usage',title:'Genomics lab — December',rows:[['On-prem usage','1,240 core-hours'],['Cloud burst','$41.80 · 22 jobs'],['Avg time to results','1.3 h (was 31 h)']],barLabel:'Clinical Genomics weekly burst budget — $1,162 of $5,000 used',pct:23}],
+     cap:'Nothing for her to do. Her PI sees cloud spend on the monthly statement, mapped to the grant.',
+     on:['finops','audit','gcs','lustre','obs'], edges:[['finops','audit']], ops:4,
+     tech:['Cloud scratch is purged; the input stays cached for 7 days in case of a re-run, then auto-deletes.','Actual cost ($1.90) replaces the reservation; labelled with the grant for chargeback.','Audit record: who, which data, where it ran, checksums and cost.'],
+     code:'cleanup: lustre scratch purged · gcs input ttl=7d\nfinops: 4821307 actual=$1.90 label grant=GRANT-0042\naudit:  A-2290 user=genomics_user data=CASE-0142 placement=gcp-cloud'},
+   ]},
+ { key:'bind', name:'Computational Chemist', role:'Chemical Biology', av:'CC', col:'--t-c4',
+   goal:'Design protein binders that sequester a chemotherapy agent — 10,000 candidate designs.',
+   entry:'Open OnDemand template', wl:'Toxicity binder design', withP:'≈ 5.1 h', without:'≈ 6 days', withoutD:'~2 days waiting for 10 GPUs + 4.2 days run', where:'Google Cloud (DWS capacity)',
+   steps:[
+    {t:'10:05', title:'Picks a template in Open OnDemand', actor:'user',
+     ui:[{type:'portal',title:'New job · Protein binder design',fields:[['Template','RFdiffusionAA → LigandMPNN → AlphaFold 3'],['Target','/data/chem/tox/dox-target-2'],['Designs','10,000'],['Output destination','/data/chem/tox/runs/2026-12-02','req'],['Data classification','Research (auto-detected)'],['Estimate','~4.5 h if burst · ~4.2 days on-prem','hl'],['Budget','Chemical Biology — $4,210 left this week']],button:'Launch'}],
+     cap:'The template already knows the GPU shape and tool versions. The output destination is required, so results can never be orphaned.',
+     on:['ood','filter'], edges:[['ood','filter']], ops:2,
+     tech:['Open OnDemand renders a Slurm batch script from the service-catalog template (pinned container versions, weights path).','Submitted through the same Slurm submit filter as command-line jobs — one front door.'],
+     code:'ood: render template binder-design@v3 → sbatch\njob_submit/lua: user=chem_user account=chem gres=gpu:64'},
+    {t:'10:05 +1 s', title:'Budget reserved, policy approves', actor:'platform',
+     ui:[{type:'portal',title:'Job 4822911 · Protein binder design',banner:'Submitted. Waiting for capacity — we will notify you when it starts.',fields:[['Status','Pending'],['Estimated cost','$1,646 (reserved)']],button:'View job',buttonDone:true}],
+     cap:'She gets a clear confirmation and a cost estimate up front.',
+     on:['filter','registry','finops','audit'], edges:[['filter','registry'],['filter','finops'],['finops','audit']], ops:4,
+     tech:['Registry: target structures 0.05 TB, research data → eligible.','The on-prem cluster needs 10 H100 GPUs gang-scheduled for 100 h → expected start more than 2 days away.','Budget: $1,646 (Spot estimate) reserved against Chemical Biology’s weekly budget.'],
+     code:'registry: dox-target-2 0.05TB class=research eligible=yes\nfinops:   acct=chem reserve=$1,646 remaining=$2,564\njob.clusters = "onprem,gcp-cloud"'},
+    {t:'10:06', title:'Cloud GPU capacity is secured', actor:'platform',
+     ui:[{type:'status',rows:[{name:'binder_design',id:'4822911',status:'Queued for cloud GPUs',pct:12,col:'--t-warning',cls:'tint-w c-w',detail:'Estimated start 10:40 (35 min)',where:'Google Cloud'}]}],
+     cap:'Instead of an open-ended "pending", she sees an honest start time.',
+     on:['fed','ct','finops'], edges:[['filter','fed'],['fed','ct'],['fed','onprem']], ops:4,
+     tech:['Spot H200s are unavailable in the chosen region right now, so the template policy uses Dynamic Workload Scheduler Flex-start.','8× a3-ultragpu-8g (64× H200) requested; the hard MaxNodes ceiling (8) is respected.','The DWS price is re-checked against the budget ($2,634 est.) before committing.'],
+     code:'capacity: spot a3-ultragpu-8g → STOCKOUT\ncapacity: dws flex-start request 8× a3-ultragpu-8g\nfinops:   re-estimate $2,634 ≤ budget → OK'},
+    {t:'10:40', title:'Small inputs, big model weights already in place', actor:'platform',
+     ui:[{type:'status',rows:[{name:'binder_design',id:'4822911',status:'Preparing data',pct:30,detail:'Step 4 of 9 · 50 GB input',where:'Google Cloud'}]}],
+     cap:'Seconds, not hours — nothing for her to manage.',
+     on:['registry','weka','ic','gcs','hdml'], edges:[['registry','weka'],['weka','ic'],['ic','gcs']], ops:4,
+     tech:['50 GB of target and ligand files transfer in seconds.','AlphaFold 3 and Boltz-2 weights are pre-staged on Hyperdisk ML inside the perimeter — no internet calls.','AF3 is used for academic research; MIT-licensed Boltz-2 for commercial co-development.'],
+     code:'sts: 0.05TB → gs://hpc-portal-cloud-chem · sha256 OK\nhdml: mount af3-weights, boltz2-weights (read-only)'},
+    {t:'10:45 – 15:15', title:'Three-stage design funnel runs in parallel', actor:'platform',
+     ui:[{type:'status',rows:[{name:'binder_design',id:'4822911',status:'Running',pct:68,col:'--t-success',cls:'tint-s c-s',detail:'Step 6 of 9 · est. finish 15:15',where:'Google Cloud',
+          sub:['✓ RFdiffusionAA — 10,000 backbones','✓ LigandMPNN — sequences designed','● AlphaFold 3 triage — 62%','○ Full multi-seed validation (top 10–15%)']}]}],
+     cap:'Plain-language progress for each stage of the funnel.',
+     on:['ct','lustre','hdml','obs'], edges:[['lustre','ct'],['hdml','ct']], ops:5,
+     tech:['One 100-hour gang job becomes array jobs per stage, matched to candidate quality.','Fast single-seed AF3 triage on all designs; full multi-seed validation only for the top 10–15%.','4.2 days → 4.5 hours (22×), cost down 75–80% (Spot).'],
+     code:'slurm: array 4822911_[0-999] rfdiffusionAA  DONE\nslurm: array 4822912_[0-999] ligandmpnn     DONE\nslurm: array 4822913_[0-999] af3-triage     RUNNING 62%'},
+    {t:'15:16', title:'Ranked designs are back on the PFS', actor:'user',
+     ui:[{type:'notify',channel:'Slack · #chem-bio-compute',from:'Research Compute bot',subject:'binder_design (4822911) finished in 5 h 11 m',
+          body:['Top 150 designs → <span class="mono">/data/chem/tox/runs/2026-12-02/ranked/</span>','Ran on: Google Cloud · 64× H200 (DWS)','Cost: $2,410 → Chemical Biology']}],
+     cap:'Same afternoon instead of next week.',
+     on:['ct','gcs','ic','weka','notify','fed'], edges:[['lustre','gcs'],['gcs','ic'],['ic','weka'],['fed','notify']], ops:4,
+     tech:['Stage-out returns ranked structures and scores to the required destination.','Destination validated, then the notification is sent.'],
+     code:'sts: 38GB → /data/chem/tox/runs/2026-12-02 · sha256 OK\nnotify: slack #chem-bio-compute'},
+    {t:'15:20', title:'Clean-up and charge-back', actor:'platform',
+     ui:[{type:'usage',title:'Chemical Biology — this week',rows:[['Cloud burst','$2,410 · 1 job'],['Reserved in flight','$0']],barLabel:'Weekly burst budget — $2,410 of $5,000 used',pct:48}],
+     cap:'Spend is visible to the lab and to finance, with no surprises.',
+     on:['finops','audit','gcs','lustre','obs'], edges:[['finops','audit']], ops:4,
+     tech:['All 8 A3 Ultra VMs released; scratch purged.','Actual cost replaces the reservation; audit record written.'],
+     code:'cluster-toolkit: suspend a3u-[0-7]\nfinops: 4822911 actual=$2,410 (dws)\naudit:  A-2291 placement=gcp-cloud'},
+   ]},
+ { key:'clin', name:'Clinical Lab Technologist', role:'Clinical genomics lab', av:'CL', col:'--t-error',
+   goal:'Run a clinically reported assay for patient results — must follow the validated workflow.',
+   entry:'Terminal · sbatch', wl:'Clinical assay (reportable)', withP:'≈ 4.5 h', without:'≈ 7 h', withoutD:'longer queue while research jobs crowd the on-prem cluster', where:'On-prem (by policy)',
+   steps:[
+    {t:'08:30', title:'Submits the assay as usual', actor:'user',
+     ui:[{type:'term',title:'clinlab_user@onprem-login01: /data/clin/runs/R-5521',lines:['$ sbatch clinical_assay.sh','Submitted batch job 4823050']}],
+     cap:'No change to the validated workflow.',
+     on:['cli','filter'], edges:[['cli','filter']], ops:2,
+     tech:['Same submit filter runs on every job.'], code:'job_submit/lua: user=clinlab_user account=clin partition=clinical'},
+    {t:'08:30 +1 s', title:'Policy keeps patient work on-prem', actor:'platform',
+     ui:[{type:'term',title:'clinlab_user@onprem-login01: /data/clin/runs/R-5521',lines:['$ squeue --me','  JOBID  PARTITION  NAME           ST  REASON','4823050  clinical   clinical_assay PD  (Resources)']}],
+     cap:'Nothing new to learn — and no risk of patient data leaving the site.',
+     on:['filter','registry','audit'], edges:[['filter','registry'],['filter','fed']], ops:3,
+     tech:['Registry classification (owned by compliance): clinically reported.','Rule: clinical assays stay on-prem until the regulator approves a cloud workflow — no cloud sibling, even if the on-prem cluster is busy.','The decision and reason go to the audit log.'],
+     code:'registry: R-5521 class=clinical-reportable eligible=no\njob.clusters = "onprem"   -- on-prem only\naudit: 4823050 decision=onprem reason=clinical'},
+    {t:'08:45', title:'Runs on-prem — with more headroom than before', actor:'platform',
+     ui:[{type:'term',title:'clinlab_user@onprem-login01: /data/clin/runs/R-5521',lines:['$ squeue --me --federation','  JOBID  CLUSTER  NAME            ST  TIME','4823050  onprem     clinical_assay  R   0:02']}],
+     cap:'Because eligible research jobs burst to the cloud, the clinical queue moves faster.',
+     on:['fed','onprem','weka','obs'], edges:[['fed','onprem'],['onprem','weka'],['onprem','obs']], ops:3,
+     tech:['Research jobs bursting out free on-prem capacity for clinical work.','Clinical partition QOS priority is unchanged; data never leaves the data centre.'],
+     code:'fed: 4823050 siblings=onprem only → RUNNING on onprem\nonprem: gpu busy 88% (was 96% before bursting)'},
+    {t:'12:58', title:'Results and an audit trail for compliance', actor:'user',
+     ui:[{type:'notify',channel:'Email',from:'hpc-portal@example.edu → clinlab_user',subject:'✅ clinical_assay (4823050) completed',
+          body:['Results: <span class="mono">/data/clin/runs/R-5521/out/</span>','Ran on: on-prem cluster (clinical policy)']}],
+     cap:'Same result, sooner — with evidence of where the data stayed.',
+     on:['onprem','weka','notify','audit','obs'], edges:[['fed','notify'],['audit','notify']], ops:3,
+     tech:['Audit entry records placement=onprem and reason=clinical — evidence for regulatory and compliance reviews.'],
+     code:'slurm: 4823050 COMPLETED cluster=onprem\naudit: A-2293 placement=onprem reason=clinical'},
+   ]},
+ { key:'ont', name:'Epigenetics Researcher', role:'Epigenetics', av:'ER', col:'--t-c3',
+   goal:'Re-run methylation calling on yesterday’s 10 TB Nanopore run with a new threshold.',
+   entry:'Open OnDemand · relaunch', wl:'Nanopore methylation', withP:'≈ 50 min', without:'≈ 26 h', withoutD:'6 h queue + 20 h run on-prem', where:'Google Cloud (cached data)',
+   steps:[
+    {t:'14:10', title:'Relaunches yesterday’s job with one change', actor:'user',
+     ui:[{type:'portal',title:'Relaunch · ont_methylation (from history)',fields:[['Input','/data/epi/ont/run-3 (9.6 TB)'],['modkit threshold','0.8 (was 0.7)','hl'],['Output destination','/data/epi/ont/run-3/v2','req']],button:'Relaunch'}],
+     cap:'One field changed, one click.',
+     on:['ood','filter'], edges:[['ood','filter']], ops:2,
+     tech:['Open OnDemand keeps job history; relaunch re-renders the same template with new parameters.'], code:'ood: relaunch 4819981 → template ont-methylation@v2 param modkit.thr=0.8'},
+    {t:'14:10 +2 s', title:'Data is already there — no transfer needed', actor:'platform',
+     ui:[{type:'portal',title:'Job 4823120 · ont_methylation',banner:'Using cached input in the cloud — no data transfer needed.',bannerCls:'tint-s',fields:[['Status','Starting'],['Estimated finish','15:00']],button:'View job',buttonDone:true}],
+     cap:'She just sees it start quickly.',
+     on:['filter','registry','gcs','finops','audit'], edges:[['filter','registry'],['filter','finops'],['finops','audit']], ops:4,
+     tech:['Registry finds ONT-run-3 already staged in the cloud region since yesterday.','storage snapshot checksums match the staged copy → transfer skipped (saves ~25 min of 10 TB transfer).','Cache retention extended 7 days.'],
+     code:'registry: ONT-run-3 staged=gcs://…/run-3 age=21h\nregistry: checksum(snap-91c2) == staged → SKIP transfer\nlifecycle: step 4 skipped'},
+    {t:'14:12 – 14:57', title:'GPU basecalling on 8× H200', actor:'platform',
+     ui:[{type:'status',rows:[{name:'ont_methylation',id:'4823120',status:'Running',pct:60,col:'--t-success',cls:'tint-s c-s',detail:'Step 6 of 9 · est. finish 14:57',where:'Google Cloud'}]}],
+     cap:'Progress in plain words.',
+     on:['fed','ct','gcs','lustre','obs'], edges:[['filter','fed'],['fed','ct'],['gcs','lustre'],['lustre','ct']], ops:4,
+     tech:['1× a3-ultragpu-8g (8× H200, 12 TiB local NVMe).','POD5 files sharded across 8 GPUs; Dorado 5mC/5hmC calling in one pass.'],
+     code:'cluster-toolkit: resume a3u-0 (spot)\nslurmd[a3u-0]: dorado basecaller sup,5mCG_5hmCG pod5/ …'},
+    {t:'14:58', title:'A network blip — and nothing breaks', actor:'platform',
+     ui:[{type:'status',rows:[{name:'ont_methylation',id:'4823120',status:'Returning results · paused',pct:85,col:'--t-warning',cls:'tint-w c-w',detail:'Network interruption — resumes automatically',where:'Google Cloud'}]}],
+     cap:'A clear status message; no lost work, no action required.',
+     on:['ic','gcs','onprem','obs'], edges:[['gcs','ic']], ops:3,
+     tech:['One Interconnect link drops; traffic fails over to the redundant link.','Storage Transfer Service resumes incrementally; results stay safe in the cloud meanwhile.','The on-prem cluster keeps running on its own (on-prem autonomy).'],
+     code:'interconnect: link-a DOWN → failover link-b\nsts: resume incremental 62%→100%\ncleanup: BLOCKED until destination validated'},
+    {t:'15:03', title:'Results open in her usual tools', actor:'user',
+     ui:[{type:'term',title:'epi_user@onprem-login01: /data/epi/ont/run-3/v2',lines:['$ ls','run-3.modbam  run-3.cpg.bedmethyl.gz  summary.html','!Open in IGV → Color by Modifications']}],
+     cap:'Same IGV, NanoMethViz and R workflows — under an hour from relaunch.',
+     on:['ic','weka','notify','finops','audit'], edges:[['ic','weka'],['fed','notify'],['finops','audit']], ops:4,
+     tech:['Compact modBAM and bedMethyl outputs returned to the PFS; destination validated.','Cost recorded ($34.30 Spot), scratch purged, audit entry written.'],
+     code:'sts: 140GB → /data/epi/ont/run-3/v2 · sha256 OK\nfinops: 4823120 actual=$34.30\naudit: A-2294 placement=gcp-cloud transfer=skipped'},
+   ]},
+];
+let jSel=0, jStep=0, jTimer=null;
+function buildJourneySVG(){
+  let s='';
+  s+=`<rect x="8" y="16" width="884" height="84" rx="10" class="lane"/><text x="16" y="30" class="m" style="font-size:11.5px">ACCESS — what researchers touch</text>
+      <rect x="8" y="112" width="884" height="78" rx="10" class="lane"/><text x="884" y="124" text-anchor="end" class="m" style="font-size:11.5px">CONTROL PLANE</text>
+      <rect x="8" y="232" width="352" height="190" rx="10" class="lane"/><text x="16" y="246" class="m" style="font-size:11.5px">ON-PREM DATA CENTRE</text>
+      <rect x="536" y="232" width="356" height="190" rx="10" class="lane"/><text x="544" y="246" class="m" style="font-size:11.5px">GOOGLE CLOUD · VPC-SC</text>`;
+  s+=`<g id="jr-base">${JE.map(([a,b])=>`<path d="${jPath(a,b)}" class="jr-edge"/>`).join('')}</g><g id="jr-act"></g>`;
+  for(const k in JN){ const n=JN[k]; s+=`<g class="jr-node" id="jn-${k}"><rect x="${n.x}" y="${n.y}" width="${JW}" height="${JH}" rx="8"/><text x="${n.x+10}" y="${n.y+21}" class="h">${n.l}</text><text x="${n.x+10}" y="${n.y+39}" class="m">${n.s}</text></g>`; }
+  $('#jr-svg').innerHTML=s;
+}
+function renderJourney(){
+  const J=JOURNEYS[jSel], st=J.steps[jStep];
+  $('#jr-personas').innerHTML=JOURNEYS.map((p,i)=>`<button class="persona ${i===jSel?'sel':''}" data-j="${i}"><div class="flex items-center gap-3"><div class="avatar" style="background:var(${p.col})">${p.av}</div>
+      <div class="min-w-0"><div class="text-sm font-semibold">${p.name}</div><div class="text-xs muted truncate">${p.role}</div></div></div><div class="text-xs mt-2">${p.wl}</div></button>`).join('');
+  $('#jr-persona').innerHTML=`<div class="text-sm"><b>Goal:</b> ${J.goal} <span class="muted">· Entry point: ${J.entry}</span></div>`;
+  $('#jr-steps').innerHTML=J.steps.map((x,i)=>`<div class="jstep ${i===jStep?'cur':i<jStep?'past':''}" data-js="${i}"><div class="flex items-center justify-between text-xs"><span class="muted">Step ${i+1}</span><span>${x.actor==='user'?'👤':'⚙'}</span></div><div class="text-xs font-medium mt-1 leading-snug">${x.title}</div></div>`).join('');
+  $('#jr-actor').innerHTML= st.actor==='user'? '<span class="pill tint-s c-s">👤 Researcher action</span>' : '<span class="pill tint-p c-p">⚙ Automatic — no action needed</span>';
+  $('#jr-title').textContent=st.title; $('#jr-time').textContent=`${J.name} · ${st.t}`;
+  $('#jr-ui').innerHTML=st.ui.map(uiBlock).join('');
+  $('#jr-cap').innerHTML=st.cap;
+  // backend highlight
+  for(const k in JN){ const el=$('#jn-'+k); el.classList.toggle('on',st.on.includes(k)); el.classList.toggle('dim',!st.on.includes(k)); }
+  $('#jr-act').innerHTML=st.edges.map(([a,b])=>{ const fwd=JE.some(([x,y])=>x===a&&y===b); const d=jPath(fwd?a:b, fwd?b:a);
+    return `<path d="${d}" class="jr-edge-on" style="${fwd?'':'animation-direction:reverse'}"/>`; }).join('');
+  $('#jr-tech').innerHTML=st.tech.map(x=>`<li>${x}</li>`).join('');
+  $('#jr-code').textContent=st.code;
+  $('#jr-ops').textContent=`${st.ops} backend operations in this step`;
+  // summary
+  const ua=J.steps.filter(x=>x.actor==='user').length, ops=J.steps.reduce((a,x)=>a+x.ops,0);
+  const actions=J.steps.filter(x=>x.actor==='user'&&(x.ui[0].type==='term'||x.ui[0].type==='portal')).length;
+  const kpiW=(l,v,sub,cls)=>`<div class="card p-3 min-w-0"><div class="text-xs muted">${l}</div><div class="kv ${cls||''}">${v}</div><div class="text-xs muted">${sub||''}</div></div>`;
+  $('#jr-summary').innerHTML=
+    kpiW('What the researcher did',`${actions} action${actions===1?'':'s'}`,`${ua} touchpoints incl. notification`,'c-s')+
+    kpiW('What the platform did',`${ops} operations`,'policy · data · compute · FinOps','c-p')+
+    kpiW('Time to results — with platform',J.withP,'submit → results on the PFS','c-s')+
+    kpiW('Without the platform',J.without,J.withoutD,'c-e')+
+    kpiW('Where it ran',J.where.split(' (')[0],J.where.includes('(')?'('+J.where.split(' (')[1]:'');
+}
+function jGo(i){ const n=JOURNEYS[jSel].steps.length; jStep=Math.max(0,Math.min(n-1,i)); renderJourney(); }
+function jStop(){ if(jTimer){ clearInterval(jTimer); jTimer=null; } $('#jr-play').textContent='▶ Play journey'; }
+function initJourney(){
+  buildJourneySVG(); renderJourney();
+  $('#jr-personas').addEventListener('click',e=>{ const b=e.target.closest('[data-j]'); if(b){ jStop(); jSel=+b.dataset.j; jStep=0; renderJourney(); } });
+  $('#jr-steps').addEventListener('click',e=>{ const b=e.target.closest('[data-js]'); if(b){ jStop(); jGo(+b.dataset.js); } });
+  $('#jr-prev').onclick=()=>{ jStop(); jGo(jStep-1); };
+  $('#jr-next').onclick=()=>{ jStop(); jGo(jStep+1); };
+  $('#jr-play').onclick=()=>{ if(jTimer){ jStop(); return; } if(jStep>=JOURNEYS[jSel].steps.length-1) jStep=-1;
+    jGo(jStep+1); $('#jr-play').textContent='❚❚ Pause';
+    jTimer=setInterval(()=>{ if(jStep>=JOURNEYS[jSel].steps.length-1){ jStop(); return; } jGo(jStep+1); },5500); };
+}
+
+/* =====================================================================
+   Boot
+   ===================================================================== */
+initJourney(); buildTopo(); bindControls(); reset(); initPolicy(); renderLC({}); $('#lc-run').onclick=runLC; renderPipes(); renderArch(); renderPhases();
+window.addEventListener('themechange',()=>{ drawCharts(); });
+window.addEventListener('resize',()=>drawCharts());
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
